@@ -257,7 +257,7 @@ mod tests {
             (Action::Move { target: by_id.clone() }, vec![el("button", "OK")], "", "Di chuyển con trỏ đến \"OK\""),
             (Action::OpenApp { name: "Terminal".into() }, vec![], "Finder", "Mở Terminal"),
             (Action::OpenUrl { url: "https://example.com/?q=1".into() }, vec![], "Finder", "Mở https://example.com/?q=1"),
-            (Action::Wait { ms: 500 }, vec![], "Finder", "Chờ 500 ms"),
+            (Action::Wait { ms: 500 }, vec![], "Finder", "Chờ 500 ms (mô hình yêu cầu)"),
         ];
         for (action, targets, app, want) in table {
             assert_eq!(summary(Vi, &action, &targets, false, app), want);
@@ -357,7 +357,7 @@ mod tests {
         let typed = Action::TypeText { text: "q".into() };
         assert_eq!(summary_held(En, &typed, &[], false, "", &held), "Type \"q\" holding cmd+shift");
         // Not on actions that happen outside the front app.
-        assert_eq!(summary_held(En, &Action::Wait { ms: 5 }, &[], false, "", &held), "Wait 5 ms");
+        assert_eq!(summary_held(En, &Action::Wait { ms: 5 }, &[], false, "", &held), "Wait 5 ms (asked by the model)");
         assert_eq!(redact(&Action::KeyDown { key: "h".into() }, true), Action::KeyDown { key: REDACTED.into() });
     }
 }

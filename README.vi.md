@@ -17,6 +17,38 @@ Bạn yêu cầu trong một thanh nhỏ nổi trên màn hình; mô hình nhìn
 
 > **Tình trạng: đang phát triển, giai đoạn đầu (0.1.0).** Bản macOS đã chạy được; lớp an toàn, máy chủ nội bộ, các kết nối mô hình và phần giọng nói đều có kiểm thử tự động, nhưng việc điều khiển một màn hình thật chưa được kiểm chứng từ đầu đến cuối. Kết nối tương thích OpenAI mới chỉ được thử với máy chủ giả. Phần Windows biên dịch được nhưng chưa từng chạy. Chưa nên dựa vào phần mềm này.
 
+## Xem thử
+
+Các đoạn dưới đây quay giao diện thật. Yêu cầu trong đó là mô phỏng, nên không có hình nào là quay một màn hình thật đang được điều khiển.
+
+**Yêu cầu bằng lời bình thường.** Gõ yêu cầu; từng bước OnTheFly làm được liệt kê ngay khi diễn ra.
+
+![Một yêu cầu gõ bằng bàn phím đang được thực hiện, danh sách hoạt động đang mở](docs/media/request.gif)
+
+**Hoặc chỉ cần nói.** Chữ hiện ra khi bạn nói, và một quãng ngừng sẽ gửi yêu cầu đi. Khi đang làm, cũng chính nút đó dừng mọi thứ.
+
+![Nói một yêu cầu, rồi dừng bằng một nút duy nhất](docs/media/voice.gif)
+
+**Hỏi trước khi làm việc không thể hoàn tác.** Bạn thấy điều sắp xảy ra và lý do nó hỏi.
+
+![Thẻ xác nhận trước khi gửi một email](docs/media/confirm.gif)
+
+**Giành lại quyền bất cứ lúc nào.** Chạm vào chuột hoặc bàn phím là nó tạm dừng cho đến khi bạn bảo tiếp tục.
+
+![Thanh tạm dừng khi người dùng giành lại quyền, rồi tiếp tục](docs/media/take-over.gif)
+
+**Con trỏ riêng.** OnTheFly hiện một con trỏ bóng có nhãn cho việc nó làm, nên bạn luôn phân biệt được thao tác của nó với của bạn.
+
+![Con trỏ bóng di chuyển, bấm, kéo và cuộn](docs/media/ghost-pointer.gif)
+
+## Tải về
+
+**macOS (Apple Silicon):** tải `OnTheFly_0.1.0_arm64.dmg` ở [trang Releases](https://github.com/transybao1393/OnTheFly/releases), mở ra rồi kéo OnTheFly vào Applications. Ứng dụng đã được ký và Apple công chứng (notarize). Cần macOS 12.3 trở lên (14 trở lên để chụp màn hình).
+
+**Windows:** chưa có bản tải; hãy dựng từ mã nguồn.
+
+Lần đầu bạn chọn ngôn ngữ giọng nói, OnTheFly tải mô hình nhận dạng cho ngôn ngữ đó. Ngoài ra không tải gì khác.
+
 ## Chọn mô hình
 
 Bạn dùng mô hình của chính mình. Không có gì đi kèm sẵn và không cần tài khoản OnTheFly.
@@ -38,7 +70,7 @@ OnTheFly còn chạy một máy chủ MCP nội bộ (chỉ ở 127.0.0.1, có m
 Một AI cầm chuột và bàn phím của bạn thì phải có phanh. Những điều sau được bật sẵn:
 
 - **Giành lại quyền bất cứ lúc nào.** Bạn bấm chuột hoặc nhấn phím là nó tạm dừng. Chỉ bạn mới cho chạy tiếp được, từ thanh lệnh. (Ở chế độ dùng con trỏ thật, di chuột cũng làm nó tạm dừng.)
-- **Dừng.** Nhấn Escape hai lần, bấm nút Dừng, hoặc dùng trình đơn ở khay hệ thống.
+- **Dừng.** Chỉ một nút: khi đang thực hiện yêu cầu, nút micrô trở thành nút dừng. Nhấn Escape hai lần hoặc dùng trình đơn ở khay hệ thống cũng dừng được.
 - **Hỏi trước.** Nó hỏi trước khi bấm vào nút có vẻ gây mất dữ liệu, gõ vào ô mật khẩu, dùng phím tắt thoát hay xóa, làm bất cứ gì trong cửa sổ dòng lệnh hoặc phần cài đặt hệ thống, và mở liên kết có mang dữ liệu. Có chế độ chặt hơn: hỏi trước mọi thao tác.
 - **Mỗi lần một thao tác.** Khi lời xác nhận đang hiện, không gì khác chạy được, nên mô hình không thể tự duyệt yêu cầu của chính nó.
 - **Ứng dụng bị chặn.** Nêu tên những ứng dụng nó không bao giờ được đụng tới.
@@ -62,7 +94,7 @@ Hệ điều hành không cho bất kỳ ứng dụng nào thuộc loại này �
 
 Việc chuyển giọng nói thành chữ chạy ngay trên máy bạn bằng Whisper (whisper.cpp). Phần giọng nói không gửi những gì bạn nói đi đâu cả.
 
-- **Nghe liên tục.** Bấm micrô một lần; OnTheFly nhận ra khi bạn ngừng nói, thực hiện yêu cầu, rồi nghe tiếp yêu cầu sau. Vẫn có phím tắt nhấn-để-nói.
+- **Nghe liên tục.** Bấm micrô một lần; OnTheFly nhận ra khi bạn ngừng nói, thực hiện yêu cầu, và vẫn nghe suốt trong lúc đó. Điều bạn nói khi nó đang làm là yêu cầu tiếp theo và thay cho việc đang làm, nên giọng người khác hay video gần micrô cũng có tác dụng như vậy. Vẫn có phím tắt nhấn-để-nói.
 - **Chữ hiện ngay.** Lời bạn nói hiện lên thanh lệnh trong lúc bạn nói.
 - **Tên riêng cần biết.** Danh sách tên ứng dụng và trang web có sẵn (và tên của riêng bạn, trong phần cài đặt) giúp nó viết đúng những tên như VnExpress.
 - **Micrô của bạn.** Chọn micrô muốn dùng; OnTheFly báo nếu không nghe được gì từ micrô đó.
@@ -93,7 +125,7 @@ pnpm tauri build    # tạo bộ cài
 cargo test --workspace
 ```
 
-**macOS được dựng trên máy Mac**, không phải trên CI: `scripts/build-mac.sh` (thêm `--open` để mở kết quả). Đặt `APPLE_SIGNING_IDENTITY` là một chứng chỉ lấy từ `security find-identity -v -p codesigning` để các quyền riêng tư bạn đã cấp còn hiệu lực sau mỗi lần dựng lại; nếu không, ứng dụng được ký tạm và macOS sẽ hỏi lại sau mỗi lần dựng. OnTheFly chạy trên macOS 12.3 trở lên.
+**macOS được dựng trên máy Mac**, không phải trên CI: `scripts/build-mac.sh` (thêm `--open` để mở kết quả). Đặt `APPLE_SIGNING_IDENTITY` là một chứng chỉ lấy từ `security find-identity -v -p codesigning` để các quyền riêng tư bạn đã cấp còn hiệu lực sau mỗi lần dựng lại; nếu không, ứng dụng được ký tạm và macOS sẽ hỏi lại sau mỗi lần dựng. OnTheFly chạy trên macOS 12.3 trở lên. Bản phát hành không ghi tệp nhật ký nào. Để lần theo lỗi, `scripts/build-mac.sh --trace` tạo bản có ghi nhật ký chẩn đoán (chỉ thời gian và số đếm, không bao giờ có âm thanh, lời nói hay nội dung bạn gõ); `scripts/notarize-mac.sh` từ chối công chứng bản như vậy.
 
 **Windows được kiểm tra trên CI**: quy trình `Windows check` dựng và chạy kiểm thử trên máy Windows. Nó chỉ chạy khi được khởi động bằng tay, tự bỏ qua khi kho mã ở chế độ riêng tư, và không lưu lại gì.
 

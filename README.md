@@ -17,6 +17,38 @@ Ask in a small floating bar, and the model sees your screen and uses your mouse 
 
 > **Status: early development (0.1.0).** The macOS build runs and its safety layer, local server, providers and voice engine are covered by automated tests, but control of a real screen has not yet been verified end to end. The OpenAI-compatible provider has only been tested against a fake server. The Windows backend compiles but has never been run. Do not rely on it yet.
 
+## See it
+
+These clips show the real interface. The requests in them are simulated, so nothing on screen is a recording of a live desktop.
+
+**Ask in plain words.** Type a request; every step OnTheFly takes is listed as it happens.
+
+![A typed request being carried out, with the activity list open](docs/media/request.gif)
+
+**Or just talk.** Words appear as you say them, and a pause sends the request. While it works, the same button stops everything.
+
+![Speaking a request, then stopping it with the one button](docs/media/voice.gif)
+
+**It asks before anything that cannot be undone.** You see what will happen and why it is asking.
+
+![A confirmation card before sending an email](docs/media/confirm.gif)
+
+**Take over at any time.** Touch your mouse or keyboard and it pauses until you say resume.
+
+![The bar pausing when the user takes over, then resuming](docs/media/take-over.gif)
+
+**Its own pointer.** OnTheFly shows a labelled ghost pointer for what it does, so you can always tell its actions from yours.
+
+![The ghost pointer moving, clicking, dragging and scrolling](docs/media/ghost-pointer.gif)
+
+## Download
+
+**macOS (Apple Silicon):** get `OnTheFly_0.1.0_arm64.dmg` from the [Releases page](https://github.com/transybao1393/OnTheFly/releases), open it and drag OnTheFly into Applications. The app is signed and notarised by Apple. Needs macOS 12.3 or later (14 or later for screenshots).
+
+**Windows:** no download yet; build from source.
+
+The first time you choose a voice language, OnTheFly downloads the speech model for it. Nothing else is downloaded.
+
 ## Choose your model
 
 You bring your own model. Nothing is bundled and there is no OnTheFly account.
@@ -38,7 +70,7 @@ OnTheFly also runs a local MCP server (127.0.0.1 only, bearer token), so a progr
 An AI with your mouse and keyboard needs brakes. These are on by default:
 
 - **Take over at any time.** Clicking or pressing a key pauses it. Only you can resume, from the bar. (With the real-pointer setting, moving the mouse pauses it too.)
-- **Stop.** Press Escape twice, or the Stop button, or the tray menu.
+- **Stop.** One button: while a request is being carried out, the microphone button becomes the stop button. Pressing Escape twice or the tray menu also stops it.
 - **Ask first.** It asks before clicks on destructive-looking controls, typing into password fields, quit and delete shortcuts, anything in a terminal or system settings app, and links that carry data. A stricter mode asks before every action.
 - **One action at a time.** While a confirmation is on screen nothing else can run, so the model cannot approve its own request.
 - **Blocked apps.** Name apps it must never act in.
@@ -62,7 +94,7 @@ The operating system does not let any app like this control the login or lock sc
 
 Speech-to-text runs on your computer with Whisper (whisper.cpp). Nothing you say is sent anywhere by the voice engine.
 
-- **Keeps listening.** Press the microphone once; OnTheFly hears when you pause, carries out the request, then listens for the next one. Push-to-talk is still there on a shortcut.
+- **Keeps listening.** Press the microphone once; OnTheFly hears when you pause, carries out the request, and goes on listening the whole time. Anything you say while it works is the next request and replaces the one in progress, so other voices or a video near the microphone can do the same. Push-to-talk is still there on a shortcut.
 - **Live text.** Your words appear in the bar as you speak.
 - **Names it should know.** A built-in list of app and site names (and your own, in settings) helps it spell names such as VnExpress correctly.
 - **Your microphone.** Pick which one to use; OnTheFly warns you if it hears nothing from it.
@@ -93,7 +125,7 @@ pnpm tauri build    # make an installer
 cargo test --workspace
 ```
 
-**macOS is built on a Mac**, not on CI: `scripts/build-mac.sh` (add `--open` to launch the result). Set `APPLE_SIGNING_IDENTITY` to a certificate from `security find-identity -v -p codesigning` so the privacy permissions you grant survive rebuilds; without it the app is signed ad hoc and macOS asks again after each rebuild. OnTheFly runs on macOS 12.3 or later.
+**macOS is built on a Mac**, not on CI: `scripts/build-mac.sh` (add `--open` to launch the result). Set `APPLE_SIGNING_IDENTITY` to a certificate from `security find-identity -v -p codesigning` so the privacy permissions you grant survive rebuilds; without it the app is signed ad hoc and macOS asks again after each rebuild. OnTheFly runs on macOS 12.3 or later. A release build writes no log file. For tracing a bug, `scripts/build-mac.sh --trace` makes a build that writes a diagnostic log (timings and counts only, never audio, transcripts or what you typed); `scripts/notarize-mac.sh` refuses to notarise such a build.
 
 **Windows is checked on CI**: the `Windows check` workflow builds and tests on a Windows runner. It runs only when started by hand, is skipped while the repository is private, and stores nothing.
 

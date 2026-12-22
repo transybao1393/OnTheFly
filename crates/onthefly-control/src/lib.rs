@@ -980,7 +980,9 @@ impl Desktop for GuardedDesktop {
         let epoch = self.enter()?;
         self.rate_limit()?;
         let hook = lock(&self.before_act).clone();
+        let mut own_pause = false;
         if hook.is_some_and(|hook| hook()) {
+            own_pause = true;
             tokio::time::sleep(FOCUS_SETTLE).await;
             // The user may have stopped or taken over meanwhile.
             self.still_running(epoch)?;
@@ -997,6 +999,9 @@ impl Desktop for GuardedDesktop {
             Ok(_) => (true, text::done(lang).to_string()),
             Err(e) => (false, describe::clean(&text::failure(lang, e), 300)),
         };
+        // A pause of OnTheFly's own is said to be its own.
+        let message =
+            if own_pause { format!("{message} {}", text::own_pause(lang, FOCUS_SETTLE.as_millis())) } else { message };
         self.sink.emit(SessionEvent::ActionFinished { summary, ok, message });
         result
     }

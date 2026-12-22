@@ -66,6 +66,7 @@ const en = {
   "log.finished": "Finished",
   "log.finishedCost": "Finished (cost ${cost})",
   "log.failed": "Did not finish",
+  "log.cancelled": "You stopped it.",
   "log.error": "Error",
   "log.state.paused": "Paused because you used the mouse or keyboard",
   "log.state.stopped": "Stopped",
@@ -77,6 +78,7 @@ const en = {
   "hint.keyMissing": "No Anthropic API key saved yet. Add one",
   "hint.voiceModel": "To talk to OnTheFly, download a voice model",
   "hint.dismiss": "Hide this tip",
+  "hint.alwaysListening": "Heads-up: while the microphone is on, anything OnTheFly hears is a command, including other voices or a video. Each one may cost money.",
 
   // ---- voice setup: the first-launch question, then the download it starts
   "ask.title": "Which language will you speak to OnTheFly?",
@@ -215,7 +217,7 @@ const en = {
   "voice.microphone.systemNone": "Same as the computer",
   "voice.microphone.missing": "{name} (not connected)",
   "voice.handsFree.label": "Keep listening",
-  "voice.handsFree.note": "Press the microphone once and just talk: OnTheFly acts each time you pause, then goes on listening until you press the microphone again or Escape. It hears other voices in the room too. Turn this off to have it listen for one request at a time.",
+  "voice.handsFree.note": "Press the microphone once and just talk: OnTheFly acts each time you pause, then goes on listening until you press the microphone again or Escape. Good to know: it treats everything it hears as a request, including other people talking or a video playing nearby, and each request is billed by your model provider. Turn this off to have it listen for one request at a time. While it is working the microphone stays on: say “stop” to stop it, or say a new request to replace the one in progress.",
   "voice.hotkey.note": "Hold this anywhere to talk to OnTheFly. Let go when you are done.",
 
   // ---- hotkey field
@@ -364,6 +366,7 @@ const vi: Record<StringId, string> = {
   "log.finished": "Hoàn tất",
   "log.finishedCost": "Hoàn tất (chi phí {cost} USD)",
   "log.failed": "Chưa hoàn tất",
+  "log.cancelled": "Bạn đã dừng lại.",
   "log.error": "Lỗi",
   "log.state.paused": "Tạm dừng vì bạn dùng chuột hoặc bàn phím",
   "log.state.stopped": "Đã dừng",
@@ -375,6 +378,7 @@ const vi: Record<StringId, string> = {
   "hint.keyMissing": "Chưa lưu khóa API của Anthropic. Thêm khóa",
   "hint.voiceModel": "Muốn nói chuyện với OnTheFly, hãy tải một mô hình giọng nói",
   "hint.dismiss": "Ẩn gợi ý này",
+  "hint.alwaysListening": "Lưu ý: khi micrô bật, mọi lời OnTheFly nghe được đều là lệnh, kể cả giọng người khác hay video. Mỗi lệnh có thể tốn phí.",
 
   // ---- voice setup: the first-launch question, then the download it starts
   "ask.title": "Bạn sẽ nói với OnTheFly bằng ngôn ngữ nào?",
@@ -512,7 +516,7 @@ const vi: Record<StringId, string> = {
   "voice.microphone.systemNone": "Theo máy tính",
   "voice.microphone.missing": "{name} (chưa kết nối)",
   "voice.handsFree.label": "Nghe liên tục",
-  "voice.handsFree.note": "Bấm micrô một lần rồi cứ nói: OnTheFly thực hiện mỗi khi bạn ngừng, rồi nghe tiếp cho đến khi bạn bấm micrô lần nữa hoặc Escape. Nó cũng nghe thấy giọng người khác trong phòng. Tắt mục này nếu muốn mỗi lần chỉ nghe một yêu cầu.",
+  "voice.handsFree.note": "Bấm micrô một lần rồi cứ nói: OnTheFly thực hiện mỗi khi bạn ngừng, rồi nghe tiếp cho đến khi bạn bấm micrô lần nữa hoặc Escape. Bạn nên biết: nó coi mọi lời nghe được là một yêu cầu, kể cả người khác đang nói hay video đang phát gần đó, và mỗi yêu cầu đều được nhà cung cấp mô hình tính phí. Tắt mục này nếu muốn mỗi lần chỉ nghe một yêu cầu. Trong lúc nó đang làm, micrô vẫn mở: nói “dừng lại” để dừng, hoặc nói yêu cầu mới để thay cho việc đang làm.",
   "voice.hotkey.note": "Giữ phím tắt này ở bất cứ đâu để nói với OnTheFly. Nói xong thì thả ra.",
 
   // ---- hotkey field
@@ -659,6 +663,7 @@ const ja: Record<StringId, string> = {
   "log.finished": "完了",
   "log.finishedCost": "完了（費用 ${cost}）",
   "log.failed": "完了できませんでした",
+  "log.cancelled": "停止しました。",
   "log.error": "エラー",
   "log.state.paused": "マウスまたはキーボードが使われたため一時停止しました",
   "log.state.stopped": "停止しました",
@@ -670,6 +675,7 @@ const ja: Record<StringId, string> = {
   "hint.keyMissing": "Anthropic API キーがまだ保存されていません。追加する",
   "hint.voiceModel": "OnTheFly に話しかけるには、音声モデルをダウンロードしてください",
   "hint.dismiss": "このヒントを隠す",
+  "hint.alwaysListening": "ご注意: マイクがオンの間は、聞こえた声はすべて指示になります（ほかの人の声や動画も）。指示ごとに料金がかかる場合があります。",
 
   // ---- voice setup: the first-launch question, then the download it starts
   "ask.title": "OnTheFly に何語で話しかけますか？",
@@ -807,7 +813,7 @@ const ja: Record<StringId, string> = {
   "voice.microphone.systemNone": "コンピュータの設定に従う",
   "voice.microphone.missing": "{name}（未接続）",
   "voice.handsFree.label": "聞き取りを続ける",
-  "voice.handsFree.note": "マイクを一度押したら、あとは話すだけです。OnTheFly は話が途切れるたびに実行し、マイクをもう一度押すか Escape を押すまで聞き取りを続けます。部屋にいるほかの人の声も拾います。一度に 1 つの依頼だけを聞き取らせたい場合は、オフにしてください。",
+  "voice.handsFree.note": "マイクを一度押したら、あとは話すだけです。OnTheFly は話が途切れるたびに実行し、マイクをもう一度押すか Escape を押すまで聞き取りを続けます。お知らせ: 聞こえたことはすべて依頼として扱われます。近くで話している人や再生中の動画の音も含まれ、依頼ごとにモデル提供元から料金が発生します。一度に 1 つの依頼だけを聞き取らせたい場合は、オフにしてください。作業中もマイクは開いたままです。「止めて」で停止し、新しい依頼を話すと実行中の作業と入れ替わります。",
   "voice.hotkey.note": "どの画面でも、これを押している間 OnTheFly に話しかけられます。話し終えたら離してください。",
 
   // ---- hotkey field

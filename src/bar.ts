@@ -45,6 +45,10 @@ let livePreview = false; // the text field is showing words still being spoken
 let micRun = 0; // counts recordings, so a late answer about an old one is ignored
 let handsFreeSetting = true; // Settings: keep listening and act at each pause
 let handsFree = false; // a hands-free session is on: listen again after each run
+let guard = false; // listening continuously: the microphone is open, before, during and after a request
+let pendingRequest: string | null = null; // spoken during a run: starts once that run has stopped
+let guardRun = 0; // counts those watches, so an old one notices it has been replaced
+let guardTask: Promise<void> = Promise.resolve();
 let lastAction = "";
 let runText = "";
 let outcome: Outcome | null = null;
@@ -98,6 +102,11 @@ let denyBtn: HTMLButtonElement;
 
 // ----------------------------------------------------------------- status
 
+/** The providers report a stopped run in English; show it in the interface language. */
+function runMessage(message: string): string {
+  return message.trim() === "Cancelled." ? t("log.cancelled") : message;
+}
+
 function busy(): boolean {
   return starting || session === "running" || session === "paused";
 }
@@ -106,7 +115,7 @@ function render(): void {
   let state: string;
   let text: string;
 
-  if (voice === "listening") {
+  if (voice === "listening" || (guard && !busy() && confirmQueue.length === 0)) {
     state = "listening";
     text = t("status.listening");
   } else if (voice === "transcribing") {
@@ -115,6 +124,7 @@ function render(): void {
   } else if (confirmQueue.length > 0) {
     state = "working";
     text = t("status.waitingConfirm");
+
   } else if (session === "paused") {
     state = "paused";
     text = t("status.paused");
@@ -139,13 +149,19 @@ function render(): void {
   if (statusEl.textContent !== text) statusEl.textContent = text;
 
   const resumable = voice === "off" && (session === "paused" || session === "stopped");
-  stopBtn.hidden = !busy();
+  // One button: the microphone. While a request is carried out it is the
+  // stop button, whether or not it is also listening.
+  const working = busy();
+  stopBtn.hidden = true;
   resumeBtn.hidden = !resumable;
 
-  const recording = voice === "listening" && micOwned;
-  micBtn.disabled = (busy() && !recording) || confirmQueue.length > 0 || (voice !== "off" && !recording);
+  // While a spoken request is carried out the microphone stays open, to
+  // hear "stop": show it as on, and let a press on it close it.
+  const recording = (voice === "listening" && micOwned) || guard;
+  micBtn.disabled = confirmQueue.length > 0 || (!working && voice !== "off" && !recording);
+  micBtn.dataset.mode = working ? "stop" : "mic";
   micBtn.setAttribute("aria-pressed", String(recording));
-  const micLabel = t(recording ? "bar.mic.stop" : "bar.mic.start");
+  const micLabel = t(working ? "bar.stop.label" : recording ? "bar.mic.stop" : "bar.mic.start");
   micBtn.setAttribute("aria-label", micLabel);
   micBtn.title = micLabel;
   // The menu bar on macOS, the tray elsewhere.
@@ -173,6 +189,8 @@ function onSessionEvent(e: SessionEvent): void {
       outcome = null;
       lastAction = "";
       runText = "";
+      // Said while this request was still starting: it gives way now.
+      if (pendingRequest) void api.stopSession().catch(() => undefined);
       break;
     case "assistant_text":
       runText = (runText + e.text).slice(-MAX_RUN_TEXT);
@@ -192,12 +210,19 @@ function onSessionEvent(e: SessionEvent): void {
         outcome = { kind: "finished", text: () => final || t("status.finished") };
       } else {
         const message = e.message;
-        outcome = { kind: "error", text: () => t("status.failed", { message }) };
+        outcome = { kind: "error", text: () => t("status.failed", { message: runMessage(message) }) };
       }
-      // Listening continuously: the request is over (done or failed), so
-      // listen for the next one. Deferred so that this event is fully
-      // handled, and the bar idle, first.
-      if (handsFree) setTimeout(() => handsFree && micBegin(), 0);
+      // Listening continuously: the microphone stays open as it is. After
+      // this event is fully handled, and the bar idle, what was said
+      // during the run starts as the next request.
+      void Promise.resolve().then(() => {
+        const next = pendingRequest;
+        pendingRequest = null;
+        if (next) {
+          promptInput.value = next;
+          void submit();
+        } else if (handsFree) guardBegin(); // only if the loop had ended
+      });
       break;
     case "error":
       starting = false;
@@ -297,7 +322,7 @@ function appendLog(e: SessionEvent): void {
           e.cost_usd != null ? t("log.finishedCost", { cost: formatNumber(e.cost_usd, 2) }) : t("log.finished");
         item = logItem("state", "✓", text);
       } else {
-        item = logItem("error", "✕", e.message, t("log.failed"));
+        item = logItem("error", "✕", runMessage(e.message), t("log.failed"));
       }
       break;
     case "error":
@@ -416,20 +441,8 @@ function handleTranscript(text: string): void {
 }
 
 function micBegin(): void {
-  if (voice !== "off" || busy() || confirmQueue.length > 0) return;
-  if (setup && voiceReady !== true) {
-    // Not an error: the model is simply still on its way.
-    outcome = { kind: "note", text: () => t("status.voiceSettingUp") };
-    render();
-    return;
-  }
-  if (setupDone === false && voiceReady !== true && !$("ask").hidden) {
-    // Nothing chosen yet: point at the question instead of failing.
-    outcome = { kind: "note", text: () => t("status.chooseLanguageFirst") };
-    render();
-    $("ask-choices").querySelector<HTMLElement>("button")?.focus();
-    return;
-  }
+  if (voice !== "off" || guard || busy() || confirmQueue.length > 0) return;
+  if (!micReady()) return;
   voice = "listening";
   micOwned = true;
   outcome = null;
@@ -522,6 +535,148 @@ async function micEnd(): Promise<void> {
   }
 }
 
+/**
+ * Words that mean "stop", as Whisper writes them in the three languages
+ * (including "stop" heard through Vietnamese spelling).
+ */
+const STOP_WORDS = ["stop", "cancel", "halt", "dừng", "ngừng", "thôi", "hủy", "huỷ", "stốp", "xtốp", "tốp"];
+const STOP_WORDS_JA = ["止めて", "とめて", "やめて", "止まって", "とまって", "ストップ", "中止", "停止"];
+
+/**
+ * Is this short remark an order to stop? Only a remark of a few words
+ * counts, so talk in the room that happens to contain "stop" does not end a
+ * run. (Stopping by mistake is cheap; the user can resume.)
+ */
+function isStopOrder(text: string): boolean {
+  const clean = text.toLowerCase().normalize("NFC").replace(/[.,!?;:。、！？「」"'’()]/g, " ").trim();
+  if (!clean) return false;
+  if (clean.length <= 12 && STOP_WORDS_JA.some((w) => clean.includes(w))) return true;
+  const words = clean.split(/\s+/);
+  return words.length <= 4 && words.some((w) => STOP_WORDS.includes(w));
+}
+
+/** May the microphone be opened now? If not, says why in the status line. */
+function micReady(): boolean {
+  if (setup && voiceReady !== true) {
+    // Not an error: the model is simply still on its way.
+    outcome = { kind: "note", text: () => t("status.voiceSettingUp") };
+    render();
+    return false;
+  }
+  if (setupDone === false && voiceReady !== true && !$("ask").hidden) {
+    // Nothing chosen yet: point at the question instead of failing.
+    outcome = { kind: "note", text: () => t("status.chooseLanguageFirst") };
+    render();
+    $("ask-choices").querySelector<HTMLElement>("button")?.focus();
+    return false;
+  }
+  return true;
+}
+
+/** Start listening: continuously if that is the setting, else for one request. */
+function listenBegin(): void {
+  if (voice !== "off" || guard) return;
+  handsFree = handsFreeSetting;
+  if (!handsFree) micBegin();
+  else if (micReady()) {
+    outcome = null;
+    guardBegin();
+  }
+}
+
+/**
+ * Listening continuously: one loop, with the microphone open the whole time,
+ * before, during and after a request. Each sentence is a request. Said while
+ * another is being carried out, it replaces that one (and an order to stop
+ * just stops it). The microphone is opened again before the words are
+ * recognised and is not closed when a request ends, so nothing said in
+ * between is lost.
+ */
+function guardBegin(): void {
+  if (guard || !handsFree || voice !== "off") return;
+  guard = true;
+  const run = ++guardRun;
+  render();
+  const mine = () => guard && run === guardRun;
+  guardTask = (async () => {
+    while (mine()) {
+      try {
+        await api.voiceStart(); // nothing to do when it is already open
+      } catch (e) {
+        if (!mine()) return;
+        handsFree = false;
+        // During a request the Stop button and Escape still work.
+        if (!busy()) {
+          fail("status.error", e);
+          void refreshHints(true);
+        }
+        break;
+      }
+      if (!mine()) return; // guardEnd closes the recording
+      let dead: unknown = null;
+      const why = await api.voiceUntilSilence().catch((e) => {
+        dead = e;
+        return "gone" as const;
+      });
+      if (!mine()) return;
+      if (dead !== null) {
+        // The microphone delivers no sound at all; the shell has closed it.
+        handsFree = false;
+        clearPreview();
+        fail("status.error", dead);
+        break;
+      }
+      if (why === "ended") {
+        const text = (await api.voiceStop(true).catch(() => "")).trim();
+        if (!mine()) return;
+        clearPreview();
+        const working = busy();
+        const order = isStopOrder(text);
+        void api.trace(`listen: heard ${text.length} characters, request in progress ${working}, stop order ${order}`);
+        if (!text || confirmQueue.length > 0) continue; // a noise, or a question is waiting for a click
+        if (working) {
+          if (order) {
+            void api.trace("stop: spoken order during a run");
+          } else {
+            // The next request, every time: it replaces the one in progress
+            // and starts as soon as that one has stopped.
+            void api.trace("listen: a new spoken request replaces the run");
+            pendingRequest = text;
+            promptInput.value = text;
+          }
+          await api.stopSession().catch(() => undefined);
+        } else if (!order) {
+          promptInput.value = text;
+          void submit();
+        }
+      } else if (why === "silent") {
+        await api.voiceCancel().catch(() => undefined); // start again with an empty recording
+      } else {
+        // The recording was closed some other way; open it again, unless
+        // that keeps happening.
+        await new Promise((done) => setTimeout(done, 300));
+      }
+    }
+    if (run === guardRun) {
+      guard = false;
+      render();
+      await api.voiceCancel().catch(() => undefined);
+    }
+  })();
+}
+
+/** Stop listening continuously and close the microphone. */
+async function guardEnd(): Promise<void> {
+  if (guard) {
+    guard = false;
+    guardRun += 1;
+    clearPreview();
+    render();
+    await api.voiceCancel().catch(() => undefined);
+  }
+  await guardTask.catch(() => undefined);
+}
+
 function micCancel(): void {
   if (!micOwned || voice !== "listening") return;
   voice = "off";
@@ -531,6 +686,19 @@ function micCancel(): void {
   void Promise.resolve(micStart)
     .then(() => api.voiceCancel())
     .catch(() => undefined);
+}
+
+/** Stop the request in progress and stop listening: one press ends everything. */
+function stopEverything(how: string): void {
+  void api.trace(`stop: ${how}, the request and listening end`);
+  handsFree = false;
+  pendingRequest = null;
+  void guardEnd();
+  micCancel();
+  api.stopSession().catch((e) => {
+    fail("status.error", e);
+    render();
+  });
 }
 
 function wireMic(): void {
@@ -544,11 +712,18 @@ function wireMic(): void {
     } catch {
       /* not fatal */
     }
-    if (voice === "off") {
+    if (busy()) {
+      stopEverything("button pressed during a request");
+    } else if (guard) {
+      // Pressed while listening continuously: close the microphone.
+      handsFree = false;
+      void api.trace("stop: microphone button pressed, listening ends");
+      void guardEnd();
+    } else if (voice === "off") {
       // The event's own time: when the press happened, not when we heard of it.
-      pressedAt = e.timeStamp;
-      handsFree = handsFreeSetting;
-      micBegin();
+      // Only a single request can be ended by letting go of a held button.
+      pressedAt = handsFreeSetting ? 0 : e.timeStamp;
+      listenBegin();
     } else if (micOwned && voice === "listening") {
       handsFree = false; // pressing the button while it listens ends the session
       stopOnRelease = true;
@@ -572,7 +747,11 @@ function wireMic(): void {
   // Keyboard activation (Space/Enter) arrives as a click with detail 0.
   micBtn.addEventListener("click", (e) => {
     if (e.detail !== 0) return;
-    if (voice === "off") micBegin();
+    if (busy()) stopEverything("button activated from the keyboard during a request");
+    else if (guard) {
+      handsFree = false;
+      void guardEnd();
+    } else if (voice === "off") listenBegin();
     else {
       void api.trace("stop: microphone button activated from the keyboard");
       handsFree = false;
@@ -659,7 +838,8 @@ function closeIcon(): SVGSVGElement {
 interface Hint {
   id: string;
   text: StringId;
-  section: SettingsSection;
+  /** Where a click on the tip leads. Without one the tip is plain text: a notice, not a shortcut. */
+  section?: SettingsSection;
   optional: boolean;
 }
 
@@ -888,15 +1068,24 @@ async function refreshHints(force = false): Promise<void> {
       }
     } else if (perms && !perms.microphone) {
       hints.push({ id: "microphone", text: "hint.microphone", section: "permissions", optional: true });
+    } else if (models && settings?.voice_hands_free === true) {
+      // Voice is ready and listens continuously: say once, kindly, what
+      // that means for other voices in the room and for the bill.
+      hints.push({ id: "always-listening", text: "hint.alwaysListening", optional: true });
     }
 
     const visible = hints.filter((x) => !(x.optional && dismissed(x.id)));
     hintsEl.replaceChildren(
       ...visible.map((x) => {
         const li = h("li", { class: "hint box" });
-        const open = h("button", { type: "button", class: "hint-open" }, t(x.text));
-        open.addEventListener("click", () => openSettings(x.section));
-        li.append(open);
+        const section = x.section;
+        if (section) {
+          const open = h("button", { type: "button", class: "hint-open" }, t(x.text));
+          open.addEventListener("click", () => openSettings(section));
+          li.append(open);
+        } else {
+          li.append(h("p", { class: "hint-open hint-note" }, t(x.text)));
+        }
         if (x.optional) {
           const close = h("button", { type: "button", class: "icon-btn icon-btn-small hint-dismiss", "aria-label": t("hint.dismiss"), title: t("hint.dismiss") });
           close.append(closeIcon());
@@ -1120,9 +1309,13 @@ async function main(): Promise<void> {
     if (e.key === "Escape") {
       e.preventDefault();
       if (confirming) answerConfirm(false);
+      else if (busy()) stopEverything("Escape pressed during a request");
       else if (voice === "listening" && micOwned) {
         handsFree = false;
         micCancel();
+      } else if (guard && !busy()) {
+        handsFree = false;
+        void guardEnd();
       }
       else if (!busy() && voice === "off") void api.hideBar().catch(() => undefined);
       return;
@@ -1147,7 +1340,10 @@ async function main(): Promise<void> {
     events.onVoicePartial((text) => {
       // Words as they are spoken. Only while listening: a late one must not
       // overwrite the final text or something the user is typing.
-      if (voice !== "listening" || !text) return;
+      // While a request is carried out the words are shown too, so it is
+      // plain that the microphone hears them, but never over typed text.
+      const watching = guard && (livePreview || promptInput.value === "");
+      if ((voice !== "listening" && !watching) || !text) return;
       livePreview = true;
       promptInput.value = text;
       promptInput.classList.add("previewing");
@@ -1162,7 +1358,10 @@ async function main(): Promise<void> {
       if (settings?.talk_hotkey) talkHotkey = settings.talk_hotkey;
       if (typeof settings?.voice_hands_free === "boolean") {
         handsFreeSetting = settings.voice_hands_free;
-        if (!handsFreeSetting) handsFree = false;
+        if (!handsFreeSetting) {
+          handsFree = false;
+          void guardEnd();
+        }
       }
       if (typeof settings?.voice_setup_done === "boolean") setupDone = settings.voice_setup_done;
       applyLanguage(lang);
@@ -1192,9 +1391,7 @@ async function main(): Promise<void> {
       }
     }),
     events.onBarTalk(() => {
-      if (voice !== "off") return;
-      handsFree = handsFreeSetting;
-      micBegin();
+      listenBegin();
     }),
   ]);
 

@@ -155,7 +155,8 @@ export const api = {
 
   /** Push-to-talk: start opens the microphone, stop closes it and resolves with the transcript. */
   voiceStart: () => invoke<void>("voice_start"),
-  voiceStop: () => invoke<string>("voice_stop"),
+  /** `listenOn`: open the microphone again at once, before the words are recognised, so the next sentence is not cut. */
+  voiceStop: (listenOn = false) => invoke<string>("voice_stop", { listenOn }),
   voiceCancel: () => invoke<void>("voice_cancel"),
   voiceModels: () => invoke<VoiceModelInfo[]>("voice_models"),
   voiceDownloadModel: (id: string) => invoke<void>("voice_download_model", { id }),

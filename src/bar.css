@@ -353,8 +353,11 @@ html.dragging * {
 
 /* ---- first-run hints */
 .hint {
-  display: flex;
-  align-items: center;
+  /* The close button is laid over the top corner and the text flows round
+     it: only the first line is shortened, the lines below run the full
+     width, so no empty column is left under the button. */
+  position: relative;
+  display: block;
   padding: 0;
 }
 .hint-open {
@@ -365,21 +368,37 @@ html.dragging * {
   border-radius: var(--radius);
   background: transparent;
   text-align: left;
+  display: block;
+  width: 100%;
   color: var(--text);
   font-weight: var(--fw-medium);
   transition: color var(--ease);
 }
-.hint-open::after {
+button.hint-open::after {
   content: " ›";
   color: var(--text-muted);
 }
-.hint-open:hover {
+/* A notice: plain text, nothing to click. */
+.hint-note {
+  margin: 0;
+  font-weight: var(--fw-normal, 400);
+}
+button.hint-open:hover {
   color: var(--accent-ink);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* Room for the close button beside the first line only. */
+.hint-open:not(:last-child)::before {
+  content: "";
+  float: right;
+  width: 26px;
+  height: 1.4em;
+}
 .hint-dismiss {
-  margin-right: 6px;
+  position: absolute;
+  top: 6px;
+  right: 6px;
 }
 
 /* ---- automatic voice setup line */
@@ -583,4 +602,18 @@ html.dev-browser {
 html.dev-browser body.bar-page {
   width: 720px;
   margin: 60px auto;
+}
+
+/* The microphone doubles as the stop button while a request is carried out. */
+#mic .icon-stop {
+  display: none;
+}
+#mic[data-mode="stop"] .icon-mic {
+  display: none;
+}
+#mic[data-mode="stop"] .icon-stop {
+  display: block;
+}
+#mic[data-mode="stop"]:not([aria-pressed="true"]) {
+  color: var(--danger);
 }

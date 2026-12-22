@@ -13,11 +13,54 @@
 /// Applications and sites people name in commands, international first,
 /// then those common in Vietnam. Spelled as they should be written.
 const BUILT_IN: &[&str] = &[
-    "Safari", "Google Chrome", "Firefox", "Finder", "Terminal", "Word", "Excel", "PowerPoint", "Outlook", "Teams",
-    "Zoom", "Slack", "Telegram", "Messenger", "WhatsApp", "Spotify", "Notion", "Figma", "Canva", "GitHub", "ChatGPT",
-    "Claude", "Google", "Gmail", "YouTube", "Facebook", "Instagram", "TikTok", "LinkedIn", "Netflix", "Wikipedia",
-    "Google Maps", "Google Drive", "Google Docs", "Zalo", "Shopee", "Lazada", "Tiki", "Grab", "MoMo", "VnExpress",
-    "Tuổi Trẻ", "Thanh Niên", "Dân Trí", "Zing MP3", "CafeF", "VietnamNet", "OnTheFly",
+    "Safari",
+    "Google Chrome",
+    "Firefox",
+    "Finder",
+    "Terminal",
+    "Word",
+    "Excel",
+    "PowerPoint",
+    "Outlook",
+    "Teams",
+    "Zoom",
+    "Slack",
+    "Telegram",
+    "Messenger",
+    "WhatsApp",
+    "Spotify",
+    "Notion",
+    "Figma",
+    "Canva",
+    "GitHub",
+    "ChatGPT",
+    "Claude",
+    "Google",
+    "Gmail",
+    "YouTube",
+    "Facebook",
+    "Instagram",
+    "TikTok",
+    "LinkedIn",
+    "Netflix",
+    "Wikipedia",
+    "Google Maps",
+    "Google Drive",
+    "Google Docs",
+    "Zalo",
+    "Shopee",
+    "Lazada",
+    "Tiki",
+    "Grab",
+    "MoMo",
+    "VnExpress",
+    "Tuổi Trẻ",
+    "Thanh Niên",
+    "Dân Trí",
+    "Zing MP3",
+    "CafeF",
+    "VietnamNet",
+    "OnTheFly",
 ];
 
 /// At most this many of the user's own names are used, and this much of each.
@@ -29,7 +72,13 @@ const MAX_NAME_CHARS: usize = 40;
 pub fn parse(own: &str) -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
     for name in own.split(['\n', ',', ';']) {
-        let name: String = name.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(MAX_NAME_CHARS).collect();
+        let name: String = name
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .chars()
+            .take(MAX_NAME_CHARS)
+            .collect();
         if !name.is_empty() && !names.iter().any(|n| n.eq_ignore_ascii_case(&name)) {
             names.push(name);
         }
@@ -40,8 +89,24 @@ pub fn parse(own: &str) -> Vec<String> {
     names
 }
 
+/// Vietnamese: the names inside ordinary Vietnamese sentences. A bare list
+/// of foreign names in front of the recording pulls a short Vietnamese
+/// phrase ("Xin chào") out of Vietnamese altogether; sentences keep Whisper
+/// in the language while still showing it how each name is written.
+const VI_SENTENCES: &str = "Xin chào. Mở Safari rồi vào YouTube. Tìm trên Google và mở Gmail. Đọc báo VnExpress, \
+Tuổi Trẻ, Thanh Niên, Dân Trí. Nhắn tin qua Zalo, Messenger, Telegram. Mua hàng trên Shopee, Lazada, Tiki. Mở \
+Facebook, TikTok, Spotify, Zing MP3, Google Maps. Mở Chrome, Finder, Word, Excel, ChatGPT, Claude, OnTheFly.";
+
 /// The text Whisper is told came just before the recording, for `language`.
 pub fn prompt(language: &str, own: &[String]) -> String {
+    if language == "vi" {
+        // The user's names last, where they always survive the cut.
+        return if own.is_empty() {
+            VI_SENTENCES.to_string()
+        } else {
+            format!("{VI_SENTENCES} Mở {}.", own.join(", "))
+        };
+    }
     let mut names: Vec<&str> = BUILT_IN.to_vec();
     for name in own {
         names.retain(|n| !n.eq_ignore_ascii_case(name));
@@ -50,7 +115,6 @@ pub fn prompt(language: &str, own: &[String]) -> String {
     let list = names.join(", ");
     // A carrier in the spoken language keeps Whisper in that language.
     match language {
-        "vi" => format!("Mở {list}."),
         "ja" => format!("{list} を開く。"),
         _ => format!("Open {list}."),
     }
@@ -65,12 +129,21 @@ mod tests {
         let own = parse("  Belumind ,\n vnexpress\n\n  My   Bank App ;Belumind");
         assert_eq!(own, vec!["Belumind", "vnexpress", "My Bank App"]);
         let text = prompt("vi", &own);
-        assert!(text.starts_with("Mở Safari"));
+        assert!(text.starts_with("Xin chào. Mở Safari"));
         assert!(text.ends_with("Belumind, vnexpress, My Bank App."));
-        // The user's spelling replaces the built-in one.
-        assert!(!text.contains("VnExpress"));
+        // In the other languages the user's spelling replaces the built-in one.
+        assert!(!prompt("en", &own).contains("VnExpress"));
         assert!(prompt("en", &[]).starts_with("Open "));
         assert_eq!(parse(&"a,".repeat(100)).len(), 1);
-        assert_eq!(parse(&(0..100).map(|i| format!("n{i}")).collect::<Vec<_>>().join(",")).len(), MAX_OWN);
+        assert_eq!(
+            parse(
+                &(0..100)
+                    .map(|i| format!("n{i}"))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            )
+            .len(),
+            MAX_OWN
+        );
     }
 }

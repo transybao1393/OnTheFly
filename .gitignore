@@ -60,3 +60,8 @@ dist-ssr
 coverage/
 *.orig
 *.rej
+
+# Raw screen recordings; the clips shown in the README live in docs/media as GIFs
+*.webm
+*.mov
+*.mp4

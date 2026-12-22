@@ -81,11 +81,51 @@ pub fn release_keyboard(_window: &WebviewWindow) -> bool {
 #[cfg(not(target_os = "macos"))]
 pub fn raise(_window: &WebviewWindow, _level: isize, _takes_keys: bool) {}
 
+/// Undo `raise`'s panel conversion, which must happen before the window is
+/// closed: the web view registered itself as an observer of the window while
+/// it was still the toolkit's class, and macOS only lets it unregister from
+/// that same class. Closing a still-converted window throws inside WebKit
+/// and takes the whole application down.
+///
+/// Must be called on the main thread. Returns false if the window cannot be
+/// put back, in which case it must be hidden rather than closed.
+#[cfg(target_os = "macos")]
+pub fn restore(window: &WebviewWindow) -> bool {
+    use objc2::msg_send;
+    use objc2::runtime::AnyObject;
+    const NONACTIVATING_PANEL: usize = 1 << 7;
+    let Ok(ptr) = window.ns_window() else { return true };
+    let ns_window = ptr as *mut AnyObject;
+    if ns_window.is_null() {
+        return true;
+    }
+    // SAFETY: this window's live NSWindow, on the main thread.
+    unsafe {
+        let restored = panel::restore(&*ns_window);
+        if restored {
+            let mask: usize = msg_send![ns_window, styleMask];
+            let _: () = msg_send![ns_window, setStyleMask: mask & !NONACTIVATING_PANEL];
+        }
+        crate::trace!("window {}: restored for closing: {restored}", window.label());
+        restored
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn restore(_window: &WebviewWindow) -> bool {
+    true
+}
+
 /// Turning a window the toolkit made into an NSPanel.
 #[cfg(target_os = "macos")]
 mod panel {
+    use std::collections::HashMap;
     use std::ffi::CStr;
-    use std::sync::OnceLock;
+    use std::sync::{Mutex, OnceLock};
+
+    /// The class each converted window had before, by the window's address,
+    /// so it can be put back before the window closes.
+    static ORIGINAL: Mutex<Option<HashMap<usize, usize>>> = Mutex::new(None);
 
     use objc2::runtime::{AnyClass, AnyObject, Bool, ClassBuilder, Sel};
     use objc2::{class, sel};
@@ -144,9 +184,37 @@ mod panel {
         if !same_layout {
             return false;
         }
+        let address = window as *const AnyObject as usize;
+        let original = window.class() as *const AnyClass as usize;
+        ORIGINAL.lock().unwrap().get_or_insert_with(HashMap::new).insert(address, original);
         // SAFETY: the layouts agree (checked above) and the panel class adds
         // no instance variables.
         unsafe { AnyObject::set_class(window, panel) };
+        true
+    }
+
+    /// Give `window` back the class it had before `adopt`. True if it has
+    /// its own class afterwards (including when it was never converted).
+    /// False if something has subclassed the panel class in the meantime
+    /// (key-value observing does), when swapping back would break that.
+    ///
+    /// # Safety
+    /// `window` must be a live NSWindow, on the main thread.
+    pub unsafe fn restore(window: &AnyObject) -> bool {
+        let address = window as *const AnyObject as usize;
+        let Some(original) = ORIGINAL.lock().unwrap().as_ref().and_then(|map| map.get(&address).copied()) else {
+            return true;
+        };
+        let ours = [class(true), class(false)].into_iter().flatten().any(|panel| std::ptr::eq(window.class(), panel));
+        if !ours {
+            return false;
+        }
+        // SAFETY: `original` is the registered class this same object had
+        // when it was converted, and classes are never unregistered.
+        unsafe { AnyObject::set_class(window, &*(original as *const AnyClass)) };
+        if let Some(map) = ORIGINAL.lock().unwrap().as_mut() {
+            map.remove(&address);
+        }
         true
     }
 }

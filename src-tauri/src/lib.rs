@@ -680,7 +680,7 @@ fn talk_key_up(app: &AppHandle, shell: Arc<Shell>) {
             return;
         }
         // The UI waits for a transcript after every release, even an empty one.
-        let text = match transcribe(&shell).await {
+        let text = match transcribe(&shell, false).await {
             Ok(text) => text,
             Err(message) => {
                 shell.sink.emit(SessionEvent::Error { message });
@@ -691,13 +691,20 @@ fn talk_key_up(app: &AppHandle, shell: Arc<Shell>) {
     });
 }
 
-async fn transcribe(shell: &Shell) -> Result<String, String> {
+async fn transcribe(shell: &Shell, listen_on: bool) -> Result<String, String> {
     let (model, language) = {
         let settings = shell.settings.lock().unwrap();
         (settings.voice_model.clone(), settings.voice_language.clone())
     };
     let began = std::time::Instant::now();
-    let result = shell.voice.stop_and_transcribe(&model, &language).await;
+    let result = if listen_on {
+        shell.voice.stop_and_transcribe_listening_on(&model, &language).await
+    } else {
+        shell.voice.stop_and_transcribe(&model, &language).await
+    };
+    if listen_on {
+        trace!("voice: microphone kept open while recognising: {}", shell.voice.is_recording());
+    }
     match (shell.voice.last_capture(), &result) {
         (Some(c), _) => trace!(
             "voice: recorded {:.2} s at {} Hz, loudest sample {:.4} of 1.0",
@@ -1015,8 +1022,13 @@ fn get_action_log(shell: Shared) -> Vec<SessionEvent> {
 /// microphone takes to open.
 #[tauri::command]
 async fn voice_start(app: AppHandle, shell: Shared<'_>) -> Result<(), String> {
-    trace!("mic button: start");
     let shell = shell.inner().clone();
+    // Listening continuously asks for the microphone at every turn of its
+    // loop; when it is already open there is nothing to do.
+    if shell.voice.is_recording() {
+        return Ok(());
+    }
+    trace!("mic button: start");
     let opening = shell.clone();
     tokio::task::spawn_blocking(move || start_listening(&opening)).await.map_err(|e| e.to_string())??;
     spawn_live_text(&app, &shell);
@@ -1024,10 +1036,17 @@ async fn voice_start(app: AppHandle, shell: Shared<'_>) -> Result<(), String> {
 }
 
 #[tauri::command]
-async fn voice_stop(shell: Shared<'_>) -> Result<String, String> {
+async fn voice_stop(app: AppHandle, shell: Shared<'_>, listen_on: Option<bool>) -> Result<String, String> {
     let shell = shell.inner().clone();
-    trace!("mic button: stop");
-    transcribe(&shell).await
+    let listen_on = listen_on == Some(true);
+    trace!("mic button: stop{}", if listen_on { " (and go on listening)" } else { "" });
+    // The words of the next sentence are shown as they are spoken, too.
+    // Started before recognition ends: the new recording is already open.
+    let result = transcribe(&shell, listen_on).await;
+    if listen_on && shell.voice.is_recording() {
+        spawn_live_text(&app, &shell);
+    }
+    result
 }
 
 /// How long a pause after speech ends the request.
@@ -1551,6 +1570,12 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     match_menu_bar(&handle);
 
     if let Some(bar) = handle.get_webview_window(BAR) {
+        // The bar is configured as hidden from screen captures, so the model
+        // never sees it. On macOS the capture already leaves out OnTheFly's
+        // windows, and the protection would only stop the user from taking
+        // a screenshot of the bar; so it is lifted there.
+        #[cfg(target_os = "macos")]
+        let _ = bar.set_content_protected(false);
         layer::raise(&bar, layer::BAR, true);
     }
     resume_voice_setup(&handle, &shell);
@@ -1636,11 +1661,18 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while building OnTheFly")
-        .run(|_app, event| {
+        .run(|app, event| match event {
             // Closing the settings window must not quit a tray application.
-            if let tauri::RunEvent::ExitRequested { api, code, .. } = event
-                && code.is_none() {
-                    api.prevent_exit();
+            tauri::RunEvent::ExitRequested { api, code, .. } if code.is_none() => api.prevent_exit(),
+            // Quitting closes every window: put the converted ones back
+            // first, or closing them crashes (see `layer::restore`).
+            tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit => {
+                for label in [BAR, overlay::OVERLAY] {
+                    if let Some(window) = app.get_webview_window(label) {
+                        layer::restore(&window);
+                    }
                 }
+            }
+            _ => {}
         });
 }

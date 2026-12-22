@@ -35,7 +35,11 @@ fn build(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .closable(false)
         .focused(false)
         .focusable(false)
-        .content_protected(true)
+        // Kept out of screen captures, so the model never sees its own
+        // pointer. On macOS the capture already leaves out every OnTheFly
+        // window, and protecting it would only stop the user's own
+        // screenshots and recordings from showing it.
+        .content_protected(!cfg!(target_os = "macos"))
         .visible(false)
         .build()?;
     // Clicks must pass straight through to whatever is underneath.
@@ -109,7 +113,17 @@ pub fn hide(app: &AppHandle) {
             return;
         }
         if let Some(window) = handle.get_webview_window(OVERLAY) {
-            let _ = window.close();
+            // On the main thread, and as an ordinary window again first:
+            // closing it while it is still a panel crashes (see
+            // `layer::restore`). If it cannot be put back, keep it hidden.
+            let closing = window.clone();
+            let _ = window.run_on_main_thread(move || {
+                if crate::layer::restore(&closing) {
+                    let _ = closing.close();
+                } else {
+                    let _ = closing.hide();
+                }
+            });
         }
     });
 }

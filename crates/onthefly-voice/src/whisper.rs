@@ -2,7 +2,9 @@
 
 use std::path::Path;
 
-use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters, WhisperState};
+use whisper_rs::{
+    FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters, WhisperState,
+};
 
 use crate::VoiceError;
 use crate::audio::WHISPER_SAMPLE_RATE;
@@ -33,10 +35,20 @@ impl Loaded {
     pub fn load(id: &'static str, path: &Path) -> Result<Self, VoiceError> {
         // Without this whisper.cpp prints dozens of lines to stderr per load.
         whisper_rs::install_logging_hooks();
-        let fail = |e: whisper_rs::WhisperError| VoiceError::Transcribe(format!("could not load the {id} model ({e:?}); the file may be damaged, delete it and download it again"));
+        let fail = |e: whisper_rs::WhisperError| {
+            VoiceError::Transcribe(format!(
+                "could not load the {id} model ({e:?}); the file may be damaged, delete it and download it again"
+            ))
+        };
         let context = open(path).map_err(fail)?;
         let state = context.create_state().map_err(fail)?;
-        Ok(Self { id, state, _context: context, hint: None, language_note: String::new() })
+        Ok(Self {
+            id,
+            state,
+            _context: context,
+            hint: None,
+            language_note: String::new(),
+        })
     }
 
     /// Transcribe 16 kHz mono audio. `language` is "auto" or a code Whisper
@@ -45,7 +57,13 @@ impl Loaded {
     /// `preview` is a live look at a recording still in progress: it reuses
     /// the language found by the previous preview. The final pass always
     /// decides the language afresh, from the whole recording.
-    pub fn transcribe(&mut self, mut samples: Vec<f32>, language: &str, preview: bool, names: Option<&[String]>) -> Result<String, VoiceError> {
+    pub fn transcribe(
+        &mut self,
+        mut samples: Vec<f32>,
+        language: &str,
+        preview: bool,
+        names: Option<&[String]>,
+    ) -> Result<String, VoiceError> {
         if samples.len() < MIN_SAMPLES {
             samples.resize(MIN_SAMPLES, 0.0);
         }
@@ -82,7 +100,10 @@ impl Loaded {
         params.set_print_realtime(false);
         params.set_print_timestamps(false);
 
-        self.state.full(params, &samples).map_err(|e| VoiceError::Transcribe(format!("{e:?}")))?;
+        let seconds = samples.len() as f32 / crate::WHISPER_SAMPLE_RATE as f32;
+        self.state
+            .full(params, &samples)
+            .map_err(|e| VoiceError::Transcribe(format!("{e:?}")))?;
         drop(samples);
 
         let mut text = String::new();
@@ -93,7 +114,21 @@ impl Loaded {
                 text.push_str(&part);
             }
         }
-        Ok(clean_transcript(&text, no_speech))
+        // For the trace log, lengths only: tells an empty result that the
+        // model produced nothing from one that was filtered out afterwards.
+        let raw = text.trim().chars().count();
+        let text = clean_transcript(&text, no_speech);
+        if !preview {
+            self.language_note.push_str(&format!(
+                "; {seconds:.1} s of speech, {raw} raw characters, no-speech {no_speech:.2}"
+            ));
+        }
+        // Nobody speaks this fast: over a clip too short to hold the words,
+        // the model has recited the expected names or invented a sentence.
+        if text.chars().count() as f32 > MAX_CHARS_PER_SECOND * seconds.max(0.5) {
+            return Ok(String::new());
+        }
+        Ok(text)
     }
 }
 
@@ -104,10 +139,13 @@ impl Loaded {
         let threads = thread_count();
         self.state.pcm_to_mel(samples, threads).ok()?;
         let (_, probabilities) = self.state.lang_detect(0, threads).ok()?;
-        let of = |code: &str| whisper_rs::get_lang_id(code).and_then(|id| probabilities.get(id as usize).copied());
+        let of = |code: &str| {
+            whisper_rs::get_lang_id(code).and_then(|id| probabilities.get(id as usize).copied())
+        };
         let (vi, en, ja) = (of("vi")?, of("en")?, of("ja").unwrap_or(0.0));
         let chosen = choose_language(vi, en, ja);
-        self.language_note = format!("{chosen} (Vietnamese {vi:.3}, English {en:.3}, Japanese {ja:.3})");
+        self.language_note =
+            format!("{chosen} (Vietnamese {vi:.3}, English {en:.3}, Japanese {ja:.3})");
         Some(chosen)
     }
 }
@@ -151,7 +189,10 @@ fn open(path: &Path) -> Result<WhisperContext, whisper_rs::WhisperError> {
 }
 
 fn thread_count() -> usize {
-    std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2).clamp(1, MAX_THREADS)
+    std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(2)
+        .clamp(1, MAX_THREADS)
 }
 
 /// Is `code` something `set_language` accepts?
@@ -164,13 +205,37 @@ pub(crate) fn is_known_language(code: &str) -> bool {
 /// Phrases Whisper tends to invent over noise. Compared against the whole
 /// transcript (lower-case, punctuation removed) and only when the model
 /// itself thought the clip was probably not speech.
-const PHANTOM_PHRASES: &[&str] = &["thank you", "thanks", "thank you very much", "thanks for watching", "thank you for watching", "you", "bye", "bye bye", "so", "okay", "i", "the"];
+const PHANTOM_PHRASES: &[&str] = &[
+    "thank you",
+    "thanks",
+    "thank you very much",
+    "thanks for watching",
+    "thank you for watching",
+    "you",
+    "bye",
+    "bye bye",
+    "so",
+    "okay",
+    "i",
+    "the",
+];
 
 /// Subtitle credits from the training data. Never something a user dictates,
 /// so these are dropped wherever they appear.
-const PHANTOM_CREDITS: &[&str] = &["amara.org", "ghiền mì gõ", "subscribe cho kênh", "la la school", "subtitles by", "thanks for watching"];
+const PHANTOM_CREDITS: &[&str] = &[
+    "amara.org",
+    "ghiền mì gõ",
+    "subscribe cho kênh",
+    "la la school",
+    "subtitles by",
+    "thanks for watching",
+];
 
 const NO_SPEECH_SUSPICIOUS: f32 = 0.5;
+
+/// Fast speech is about 15 to 20 characters a second in the languages
+/// offered; more than this was not said.
+const MAX_CHARS_PER_SECOND: f32 = 30.0;
 
 /// Tidy the raw model output and drop the usual non-speech inventions.
 pub(crate) fn clean_transcript(raw: &str, no_speech_probability: f32) -> String {
@@ -196,7 +261,10 @@ pub(crate) fn clean_transcript(raw: &str, no_speech_probability: f32) -> String 
     if PHANTOM_CREDITS.iter().any(|credit| lower.contains(credit)) {
         return String::new();
     }
-    let bare: String = lower.chars().filter(|c| c.is_alphanumeric() || c.is_whitespace()).collect();
+    let bare: String = lower
+        .chars()
+        .filter(|c| c.is_alphanumeric() || c.is_whitespace())
+        .collect();
     let bare = bare.split_whitespace().collect::<Vec<_>>().join(" ");
     if bare.is_empty() {
         return String::new();
@@ -213,10 +281,16 @@ mod tests {
 
     #[test]
     fn cleans_whitespace_and_annotations() {
-        assert_eq!(clean_transcript(" Open the downloads folder.\n", 0.0), "Open the downloads folder.");
+        assert_eq!(
+            clean_transcript(" Open the downloads folder.\n", 0.0),
+            "Open the downloads folder."
+        );
         assert_eq!(clean_transcript("[BLANK_AUDIO]", 0.0), "");
         assert_eq!(clean_transcript(" (silence) ", 0.0), "");
-        assert_eq!(clean_transcript("[Music] Open  Safari (laughs)", 0.0), "Open Safari");
+        assert_eq!(
+            clean_transcript("[Music] Open  Safari (laughs)", 0.0),
+            "Open Safari"
+        );
         assert_eq!(clean_transcript("*sighs* ♪ ♪", 0.0), "");
         assert_eq!(clean_transcript(" ... ", 0.0), "");
         assert_eq!(clean_transcript("", 0.9), "");
@@ -228,14 +302,29 @@ mod tests {
         assert_eq!(clean_transcript(" Thank you.", 0.1), "Thank you.");
         assert_eq!(clean_transcript(" you", 0.6), "");
         // A real command is kept even with a high no-speech score.
-        assert_eq!(clean_transcript(" Close this window", 0.9), "Close this window");
+        assert_eq!(
+            clean_transcript(" Close this window", 0.9),
+            "Close this window"
+        );
     }
 
     #[test]
     fn drops_subtitle_credits_always() {
-        assert_eq!(clean_transcript("Subtitles by the Amara.org community", 0.0), "");
-        assert_eq!(clean_transcript("Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn", 0.0), "");
-        assert_eq!(clean_transcript("Mở thư mục tải về", 0.0), "Mở thư mục tải về");
+        assert_eq!(
+            clean_transcript("Subtitles by the Amara.org community", 0.0),
+            ""
+        );
+        assert_eq!(
+            clean_transcript(
+                "Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn",
+                0.0
+            ),
+            ""
+        );
+        assert_eq!(
+            clean_transcript("Mở thư mục tải về", 0.0),
+            "Mở thư mục tải về"
+        );
     }
 
     #[test]

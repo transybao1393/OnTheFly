@@ -369,11 +369,23 @@ pub fn open(lang: Lang, what: &str) -> String {
     }
 }
 
+/// A wait the model asked for. Says so, because the user wants to know who
+/// is making them wait: the model, or OnTheFly (see `own_pause`).
 pub fn wait(lang: Lang, ms: u64) -> String {
     match lang {
-        Lang::En => format!("Wait {ms} ms"),
-        Lang::Vi => format!("Chờ {ms} ms"),
-        Lang::Ja => format!("{ms} ms 待つ"),
+        Lang::En => format!("Wait {ms} ms (asked by the model)"),
+        Lang::Vi => format!("Chờ {ms} ms (mô hình yêu cầu)"),
+        Lang::Ja => format!("{ms} ms 待つ（モデルの指示）"),
+    }
+}
+
+/// Added to an action's result when OnTheFly itself paused before it, to
+/// hand the keyboard back to the application in front.
+pub fn own_pause(lang: Lang, ms: u128) -> String {
+    match lang {
+        Lang::En => format!("(OnTheFly waited {ms} ms to hand the keyboard back)"),
+        Lang::Vi => format!("(OnTheFly chờ {ms} ms để trả bàn phím)"),
+        Lang::Ja => format!("（OnTheFly がキーボードを戻すため {ms} ms 待機）"),
     }
 }
 

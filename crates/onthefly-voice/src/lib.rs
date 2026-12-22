@@ -75,11 +75,15 @@ pub enum VoiceError {
     AlreadyDownloading(String),
     #[error("download failed: {0}")]
     Download(String),
-    #[error("the downloaded model is corrupt (SHA-256 {actual}, expected {expected}). It was deleted; try the download again.")]
+    #[error(
+        "the downloaded model is corrupt (SHA-256 {actual}, expected {expected}). It was deleted; try the download again."
+    )]
     ChecksumMismatch { expected: String, actual: String },
     #[error("no microphone was found")]
     NoMicrophone,
-    #[error("microphone access is not allowed. Grant it to OnTheFly in the system privacy settings.")]
+    #[error(
+        "microphone access is not allowed. Grant it to OnTheFly in the system privacy settings."
+    )]
     PermissionDenied,
     #[error("already recording")]
     AlreadyRecording,
@@ -87,7 +91,9 @@ pub enum VoiceError {
     NotRecording,
     #[error("microphone error: {0}")]
     Audio(String),
-    #[error("unknown language \"{0}\". Use \"auto\" or a two-letter code such as \"en\" or \"vi\".")]
+    #[error(
+        "unknown language \"{0}\". Use \"auto\" or a two-letter code such as \"en\" or \"vi\"."
+    )]
     InvalidLanguage(String),
     #[error("transcription failed: {0}")]
     Transcribe(String),
@@ -155,13 +161,22 @@ impl Drop for Inner {
 
 /// These mutexes guard plain data; a panic elsewhere does not invalidate it.
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    mutex
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 /// Replace what is in the model slot (dropping, and so freeing, the previous
 /// model) and keep the lock-free "which model" marker in step.
-fn set_model(slot: &mut Option<whisper::Loaded>, marker: &AtomicUsize, model: Option<whisper::Loaded>) {
-    let index = model.as_ref().and_then(|m| models::CATALOGUE.iter().position(|spec| spec.id == m.id)).map_or(0, |i| i + 1);
+fn set_model(
+    slot: &mut Option<whisper::Loaded>,
+    marker: &AtomicUsize,
+    model: Option<whisper::Loaded>,
+) {
+    let index = model
+        .as_ref()
+        .and_then(|m| models::CATALOGUE.iter().position(|spec| spec.id == m.id))
+        .map_or(0, |i| i + 1);
     *slot = model;
     marker.store(index, Ordering::SeqCst);
 }
@@ -218,7 +233,11 @@ impl VoiceEngine {
     /// Download a model, calling `progress(received_bytes, total_bytes)` about
     /// ten times a second. Does nothing if it is already there. An interrupted
     /// download (error, dropped future, quit) resumes on the next call.
-    pub async fn download_model(&self, id: &str, progress: impl Fn(u64, u64) + Send + 'static) -> Result<(), VoiceError> {
+    pub async fn download_model(
+        &self,
+        id: &str,
+        progress: impl Fn(u64, u64) + Send + 'static,
+    ) -> Result<(), VoiceError> {
         let spec = models::find(id).ok_or_else(|| VoiceError::UnknownModel(id.to_string()))?;
         if spec.is_downloaded(&self.inner.models_dir) {
             progress(spec.size_bytes, spec.size_bytes);
@@ -238,7 +257,15 @@ impl VoiceEngine {
         let _mark = Mark(&self.inner, spec.id);
 
         let client = download::client()?;
-        download::download_file(&client, &spec.url(), &spec.path(&self.inner.models_dir), spec.size_bytes, spec.sha256, progress).await
+        download::download_file(
+            &client,
+            &spec.url(),
+            &spec.path(&self.inner.models_dir),
+            spec.size_bytes,
+            spec.sha256,
+            progress,
+        )
+        .await
     }
 
     /// Delete a model file (and any partial download), unloading it first if
@@ -265,7 +292,10 @@ impl VoiceEngine {
     /// Id of the model currently in memory, if any.
     pub fn loaded_model(&self) -> Option<String> {
         let index = self.inner.loaded.load(Ordering::SeqCst);
-        index.checked_sub(1).and_then(|i| models::CATALOGUE.get(i)).map(|m| m.id.to_string())
+        index
+            .checked_sub(1)
+            .and_then(|i| models::CATALOGUE.get(i))
+            .map(|m| m.id.to_string())
     }
 
     /// Free the model now. If a transcription is running, the model is freed
@@ -276,8 +306,12 @@ impl VoiceEngine {
         }
         match self.inner.model.try_lock() {
             Ok(mut slot) => set_model(&mut slot, &self.inner.loaded, None),
-            Err(std::sync::TryLockError::Poisoned(p)) => set_model(&mut p.into_inner(), &self.inner.loaded, None),
-            Err(std::sync::TryLockError::WouldBlock) => self.inner.unload_requested.store(true, Ordering::SeqCst),
+            Err(std::sync::TryLockError::Poisoned(p)) => {
+                set_model(&mut p.into_inner(), &self.inner.loaded, None)
+            }
+            Err(std::sync::TryLockError::WouldBlock) => {
+                self.inner.unload_requested.store(true, Ordering::SeqCst)
+            }
         }
     }
 
@@ -310,7 +344,11 @@ impl VoiceEngine {
             return Err(VoiceError::PermissionDenied);
         }
         let preferred = lock(&self.inner.microphone).clone();
-        *slot = Some(record::Recording::start(detector_wanted(), self.recent_speaker_level(), preferred)?);
+        *slot = Some(record::Recording::start(
+            detector_wanted(),
+            self.recent_speaker_level(),
+            preferred,
+        )?);
         Ok(())
     }
 
@@ -323,7 +361,11 @@ impl VoiceEngine {
         if slot.is_some() {
             return Err(VoiceError::AlreadyRecording);
         }
-        *slot = Some(record::Recording::fed(sample_rate, detector_wanted(), self.recent_speaker_level()));
+        *slot = Some(record::Recording::fed(
+            sample_rate,
+            detector_wanted(),
+            self.recent_speaker_level(),
+        ));
         Ok(())
     }
 
@@ -370,7 +412,9 @@ impl VoiceEngine {
     /// the speech detector over the audio that arrived since the last one
     /// (well under a millisecond for 100 ms of audio).
     pub fn activity(&self) -> Option<Activity> {
-        lock(&self.inner.recording).as_ref().map(|recording| recording.activity())
+        lock(&self.inner.recording)
+            .as_ref()
+            .map(|recording| recording.activity())
     }
 
     /// While waiting for someone to speak, forget all but the last
@@ -412,7 +456,9 @@ impl VoiceEngine {
     /// Which microphone the recording in progress uses and whether anything
     /// is coming out of it; `None` when nothing is being recorded.
     pub fn input_level(&self) -> Option<InputLevel> {
-        lock(&self.inner.recording).as_ref().map(|recording| recording.input_level())
+        lock(&self.inner.recording)
+            .as_ref()
+            .map(|recording| recording.input_level())
     }
 
     /// How the language of the most recent transcription was decided, e.g.
@@ -442,14 +488,53 @@ impl VoiceEngine {
     /// recording in which the speech detector found no voice (music, noise).
     /// Only the stretch with speech in it is given to Whisper.
     /// The microphone is closed even when this returns an error.
-    pub async fn stop_and_transcribe(&self, model_id: &str, language: &str) -> Result<String, VoiceError> {
-        let recording = lock(&self.inner.recording).take().ok_or(VoiceError::NotRecording)?;
+    pub async fn stop_and_transcribe(
+        &self,
+        model_id: &str,
+        language: &str,
+    ) -> Result<String, VoiceError> {
+        self.stop_and_transcribe_inner(model_id, language, false)
+            .await
+    }
+
+    /// As [`VoiceEngine::stop_and_transcribe`], but a new recording is opened
+    /// the moment this one is closed, before Whisper starts on it: whoever is
+    /// talking can go straight on to the next sentence without losing its
+    /// first words. Check [`VoiceEngine::is_recording`] afterwards: opening
+    /// can fail (the microphone was unplugged), and that is not an error of
+    /// the transcription.
+    pub async fn stop_and_transcribe_listening_on(
+        &self,
+        model_id: &str,
+        language: &str,
+    ) -> Result<String, VoiceError> {
+        self.stop_and_transcribe_inner(model_id, language, true)
+            .await
+    }
+
+    async fn stop_and_transcribe_inner(
+        &self,
+        model_id: &str,
+        language: &str,
+        listen_on: bool,
+    ) -> Result<String, VoiceError> {
+        let recording = lock(&self.inner.recording)
+            .take()
+            .ok_or(VoiceError::NotRecording)?;
         *lock(&self.inner.last_capture) = None;
+        let engine = self.clone();
         let (samples, info, checked, level) = tokio::task::spawn_blocking(move || {
-            let captured = recording.finish()?;
+            let captured = recording.finish();
+            if listen_on {
+                let _ = engine.start_recording();
+            }
+            let captured = captured?;
             let info = CaptureInfo {
                 seconds: captured.samples.len() as f32 / captured.sample_rate.max(1) as f32,
-                peak: captured.samples.iter().fold(0.0f32, |peak, s| peak.max(s.abs())),
+                peak: captured
+                    .samples
+                    .iter()
+                    .fold(0.0f32, |peak, s| peak.max(s.abs())),
                 sample_rate: captured.sample_rate,
             };
             let checked = captured.heard != record::Heard::Unknown;
@@ -462,7 +547,8 @@ impl VoiceEngine {
         if let Some(level) = level {
             *lock(&self.inner.speaker_level) = Some((level, std::time::Instant::now()));
         }
-        self.transcribe(samples, model_id, language, false, checked).await
+        self.transcribe(samples, model_id, language, false, checked)
+            .await
     }
 
     // ----------------------------------------------------- transcription
@@ -470,25 +556,50 @@ impl VoiceEngine {
     /// Transcribe 16 kHz mono samples in `-1.0..=1.0`. This is what
     /// [`VoiceEngine::stop_and_transcribe`] runs after capture; it is public
     /// for tests and for audio that comes from somewhere else.
-    pub async fn transcribe_samples(&self, samples: &[f32], model_id: &str, language: &str) -> Result<String, VoiceError> {
-        self.transcribe(samples.to_vec(), model_id, language, false, false).await
+    pub async fn transcribe_samples(
+        &self,
+        samples: &[f32],
+        model_id: &str,
+        language: &str,
+    ) -> Result<String, VoiceError> {
+        self.transcribe(samples.to_vec(), model_id, language, false, false)
+            .await
     }
 
     /// A live look at the recording in progress: transcribe what has been
     /// said so far without stopping. `None` when nothing is being recorded.
     /// The recording goes on; the final text comes from
     /// [`VoiceEngine::stop_and_transcribe`].
-    pub async fn transcribe_so_far(&self, model_id: &str, language: &str) -> Option<Result<String, VoiceError>> {
-        let captured = lock(&self.inner.recording).as_ref().map(|recording| recording.snapshot())?;
+    pub async fn transcribe_so_far(
+        &self,
+        model_id: &str,
+        language: &str,
+    ) -> Option<Result<String, VoiceError>> {
+        let captured = lock(&self.inner.recording)
+            .as_ref()
+            .map(|recording| recording.snapshot())?;
         let checked = captured.heard != record::Heard::Unknown;
-        let samples = tokio::task::spawn_blocking(move || speech_at_16k(captured)).await.ok()?;
-        Some(self.transcribe(samples, model_id, language, true, checked).await)
+        let samples = tokio::task::spawn_blocking(move || speech_at_16k(captured))
+            .await
+            .ok()?;
+        Some(
+            self.transcribe(samples, model_id, language, true, checked)
+                .await,
+        )
     }
 
     /// `checked` says the speech detector has already been over this audio
     /// (it was cut down to the speech, or emptied if there was none).
-    async fn transcribe(&self, mut samples: Vec<f32>, model_id: &str, language: &str, preview: bool, checked: bool) -> Result<String, VoiceError> {
-        let spec = models::find(model_id).ok_or_else(|| VoiceError::UnknownModel(model_id.to_string()))?;
+    async fn transcribe(
+        &self,
+        mut samples: Vec<f32>,
+        model_id: &str,
+        language: &str,
+        preview: bool,
+        checked: bool,
+    ) -> Result<String, VoiceError> {
+        let spec =
+            models::find(model_id).ok_or_else(|| VoiceError::UnknownModel(model_id.to_string()))?;
         let language = language.trim().to_ascii_lowercase();
         if !whisper::is_known_language(&language) {
             return Err(VoiceError::InvalidLanguage(language));
@@ -614,8 +725,15 @@ mod tests {
     fn catalogue_reports_download_state() {
         let (engine, _dir) = engine();
         let models = engine.models();
-        assert_eq!(models.iter().map(|m| m.id.as_str()).collect::<Vec<_>>(), ["tiny", "base", "small", "large-v3-turbo"]);
-        assert!(models.iter().all(|m| !m.downloaded && m.multilingual && m.size_mb > 0 && !m.note.is_empty()));
+        assert_eq!(
+            models.iter().map(|m| m.id.as_str()).collect::<Vec<_>>(),
+            ["tiny", "base", "small", "large-v3-turbo"]
+        );
+        assert!(
+            models
+                .iter()
+                .all(|m| !m.downloaded && m.multilingual && m.size_mb > 0 && !m.note.is_empty())
+        );
         assert_eq!(models[1].size_mb, 60);
 
         // A file of the wrong size (for example a truncated copy) is not "downloaded".
@@ -627,8 +745,14 @@ mod tests {
     #[test]
     fn delete_removes_file_and_partial_download() {
         let (engine, _dir) = engine();
-        assert!(engine.delete_model("tiny").is_ok(), "deleting what is not there is fine");
-        assert_eq!(engine.delete_model("huge"), Err(VoiceError::UnknownModel("huge".into())));
+        assert!(
+            engine.delete_model("tiny").is_ok(),
+            "deleting what is not there is fine"
+        );
+        assert_eq!(
+            engine.delete_model("huge"),
+            Err(VoiceError::UnknownModel("huge".into()))
+        );
         std::fs::create_dir_all(engine.models_dir()).unwrap();
         let file = engine.models_dir().join("ggml-tiny-q5_1.bin");
         let part = engine.models_dir().join("ggml-tiny-q5_1.bin.part");
@@ -642,10 +766,22 @@ mod tests {
     async fn rejects_bad_requests_before_touching_a_model() {
         let (engine, _dir) = engine();
         let tone: Vec<f32> = (0..16_000).map(|n| 0.2 * (n as f32 * 0.1).sin()).collect();
-        assert_eq!(engine.transcribe_samples(&tone, "huge", "en").await, Err(VoiceError::UnknownModel("huge".into())));
-        assert_eq!(engine.transcribe_samples(&tone, "tiny", "klingon").await, Err(VoiceError::InvalidLanguage("klingon".into())));
-        assert_eq!(engine.transcribe_samples(&tone, "tiny", "en").await, Err(VoiceError::ModelNotDownloaded("tiny".into())));
-        assert_eq!(engine.stop_and_transcribe("tiny", "en").await, Err(VoiceError::NotRecording));
+        assert_eq!(
+            engine.transcribe_samples(&tone, "huge", "en").await,
+            Err(VoiceError::UnknownModel("huge".into()))
+        );
+        assert_eq!(
+            engine.transcribe_samples(&tone, "tiny", "klingon").await,
+            Err(VoiceError::InvalidLanguage("klingon".into()))
+        );
+        assert_eq!(
+            engine.transcribe_samples(&tone, "tiny", "en").await,
+            Err(VoiceError::ModelNotDownloaded("tiny".into()))
+        );
+        assert_eq!(
+            engine.stop_and_transcribe("tiny", "en").await,
+            Err(VoiceError::NotRecording)
+        );
         assert!(!engine.is_recording());
         engine.cancel_recording();
         engine.unload();
@@ -655,9 +791,25 @@ mod tests {
     #[test]
     fn errors_serialise_with_a_code() {
         let json = |e: VoiceError| serde_json::to_string(&e).unwrap();
-        assert_eq!(json(VoiceError::NoMicrophone), r#"{"code":"no_microphone"}"#);
-        assert_eq!(json(VoiceError::ModelNotDownloaded("base".into())), r#"{"code":"model_not_downloaded","detail":"base"}"#);
-        assert_eq!(json(VoiceError::ChecksumMismatch { expected: "a".into(), actual: "b".into() }), r#"{"code":"checksum_mismatch","detail":{"expected":"a","actual":"b"}}"#);
-        assert!(VoiceError::PermissionDenied.to_string().contains("privacy settings"));
+        assert_eq!(
+            json(VoiceError::NoMicrophone),
+            r#"{"code":"no_microphone"}"#
+        );
+        assert_eq!(
+            json(VoiceError::ModelNotDownloaded("base".into())),
+            r#"{"code":"model_not_downloaded","detail":"base"}"#
+        );
+        assert_eq!(
+            json(VoiceError::ChecksumMismatch {
+                expected: "a".into(),
+                actual: "b".into()
+            }),
+            r#"{"code":"checksum_mismatch","detail":{"expected":"a","actual":"b"}}"#
+        );
+        assert!(
+            VoiceError::PermissionDenied
+                .to_string()
+                .contains("privacy settings")
+        );
     }
 }

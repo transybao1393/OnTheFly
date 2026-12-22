@@ -10,6 +10,7 @@
 //                       (no voice model yet); &have=base marks a model as already downloaded
 //   ?setup=run          a language-driven download is already running; &setupAt=40 starts it at 40%
 //   ?setup=failed       downloads started by choosing a language fail part-way
+//   ?takeover=1         every simulated run pauses once, as if you had touched the mouse
 //   ?lang=vi | ja       start in Vietnamese or Japanese (ui_language "vi" / "ja"); the simulated run speaks it too
 // Prompts containing these words change the simulated run:
 //   "send"  -> asks for confirmation     "pause" -> pauses as if you took over
@@ -61,7 +62,7 @@ export function install(label: "bar" | "settings" | "overlay"): void {
     ui_language: startLang,
     pointer_mode: "ghost",
     voice_microphone: "",
-    voice_hands_free: false,
+    voice_hands_free: true,
     voice_names: "",
     voice_setup_done: false,
     custom_shortcuts: first ? [] : [{ app: "Finder", keys: "cmd+shift+g", action: { en: "Go to folder", vi: "Đi tới thư mục", ja: "フォルダへ移動" }[startLang] }],
@@ -179,7 +180,7 @@ export function install(label: "bar" | "settings" | "overlay"): void {
     send({ kind: "pointer", display: 0, x: 0.4, y: 0.3, pointer: "click" });
     send({ kind: "future_kind_this_ui_does_not_know" } as unknown as SessionEvent);
     await act(say("Click “New Note” in Notes", "Bấm “Ghi chú mới” trong Ghi chú", "メモで「新規メモ」をクリック"), say("Start a fresh note for the list", "Tạo một ghi chú mới cho danh sách", "リスト用に新しいメモを作成する"));
-    if (/pause|tạm dừng|一時停止/i.test(prompt)) {
+    if (/pause|tạm dừng|一時停止/i.test(prompt) || params.has("takeover")) {
       setState("paused");
       await gate();
     }
@@ -229,12 +230,16 @@ export function install(label: "bar" | "settings" | "overlay"): void {
     },
     submit_prompt: (a) => {
       const text = String(a.text);
+      console.info("[mock] submit_prompt");
       if (/error/i.test(text)) throw "No connection to Claude. Check Settings → Connection.";
       void run(text); // bumps runSeq before its first await
       return `run-${runSeq}`;
     },
     get_status: () => ({ state, actions_taken: actions }),
-    stop_session: () => setState("stopped"),
+    stop_session: () => {
+      console.info("[mock] stop_session");
+      setState("stopped");
+    },
     resume_session: () => setState("running"),
     confirm_response: (a) => {
       const id = String(a.id);
@@ -273,17 +278,19 @@ export function install(label: "bar" | "settings" | "overlay"): void {
       void emit("voice://setup", { id, state: "cancelled", message: null });
     },
     voice_start: () => {
+      console.info("[mock] voice_start");
       if (!models.some((m) => m.downloaded)) throw "No voice model is installed.";
     },
     voice_until_silence: async () => {
       await new Promise((r) => setTimeout(r, 2500));
       return "ended";
     },
-    voice_stop: async () => {
+    voice_stop: async (a) => {
+      console.info("[mock] voice_stop, listen on:", a.listenOn === true);
       await sleep(700);
       return "Open Notes and write a shopping list";
     },
-    voice_cancel: () => undefined,
+    voice_cancel: () => console.info("[mock] voice_cancel"),
     voice_models: () => structuredClone(models),
     voice_download_model: async (a) => {
       const m = models.find((x) => x.id === a.id);
@@ -305,7 +312,7 @@ export function install(label: "bar" | "settings" | "overlay"): void {
     },
     hide_bar: () => console.info("[mock] hide_bar"),
     bar_drag_start: () => console.info("[mock] bar_drag_start"),
-    ui_trace: () => undefined,
+    ui_trace: (a) => console.info("[trace]", String(a.message)),
     voice_microphones: () => [
       { name: "Studio Microphone", default: true },
       { name: "Virtual Loopback", default: false },
