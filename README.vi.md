@@ -1,0 +1,121 @@
+<p align="center">
+  <img src="design/app-icon.svg" alt="Logo OnTheFly" width="128" height="128">
+</p>
+
+<h1 align="center">OnTheFly</h1>
+
+<p align="center">
+  Để mô hình AI dùng máy tính thay bạn, bằng giọng nói hoặc chữ.<br>
+  Mã nguồn mở. Viết bằng Tauri 2 và Rust, cho macOS và Windows.
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <b>Tiếng Việt</b> · <a href="README.ja.md">日本語</a>
+</p>
+
+Bạn yêu cầu trong một thanh nhỏ nổi trên màn hình; mô hình nhìn màn hình của bạn rồi dùng chuột và bàn phím để làm việc đó. Bạn chọn mô hình: Claude, các mô hình của OpenAI, hoặc một mô hình chạy ngay trên máy bạn.
+
+> **Tình trạng: đang phát triển, giai đoạn đầu (0.1.0).** Bản macOS đã chạy được; lớp an toàn, máy chủ nội bộ, các kết nối mô hình và phần giọng nói đều có kiểm thử tự động, nhưng việc điều khiển một màn hình thật chưa được kiểm chứng từ đầu đến cuối. Kết nối tương thích OpenAI mới chỉ được thử với máy chủ giả. Phần Windows biên dịch được nhưng chưa từng chạy. Chưa nên dựa vào phần mềm này.
+
+## Chọn mô hình
+
+Bạn dùng mô hình của chính mình. Không có gì đi kèm sẵn và không cần tài khoản OnTheFly.
+
+| Kết nối | Bạn cần | Chi phí |
+| --- | --- | --- |
+| Claude Code | Claude Code đã cài và đã đăng nhập | Theo gói bạn đang có |
+| Khóa API của Anthropic | Một khóa từ Anthropic Console | Trả theo mức dùng |
+| OpenAI hoặc tương thích | Khóa API của OpenAI, hoặc địa chỉ một máy chủ tương thích như Ollama hay LM Studio | OpenAI: trả theo mức dùng; mô hình trên máy: miễn phí |
+
+Khóa API được giữ trong kho mật khẩu của hệ điều hành, không bao giờ nằm trong tệp cài đặt. Mô hình dùng qua kết nối tương thích OpenAI phải đọc được hình ảnh và gọi được công cụ.
+
+### Dùng OnTheFly từ chương trình AI khác
+
+OnTheFly còn chạy một máy chủ MCP nội bộ (chỉ ở 127.0.0.1, có mã xác thực), nên chương trình có sẵn mô hình riêng có thể dùng công cụ chuột và bàn phím của OnTheFly. Mục Cài đặt → Kết nối cho biết cần sao chép gì cho Claude Code, Codex và Gemini CLI, cùng địa chỉ và tiêu đề xác thực cho các chương trình khác. Ứng dụng ChatGPT không kết nối được theo cách này vì nó chỉ tới được máy chủ trên internet.
+
+## An toàn
+
+Một AI cầm chuột và bàn phím của bạn thì phải có phanh. Những điều sau được bật sẵn:
+
+- **Giành lại quyền bất cứ lúc nào.** Bạn bấm chuột hoặc nhấn phím là nó tạm dừng. Chỉ bạn mới cho chạy tiếp được, từ thanh lệnh. (Ở chế độ dùng con trỏ thật, di chuột cũng làm nó tạm dừng.)
+- **Dừng.** Nhấn Escape hai lần, bấm nút Dừng, hoặc dùng trình đơn ở khay hệ thống.
+- **Hỏi trước.** Nó hỏi trước khi bấm vào nút có vẻ gây mất dữ liệu, gõ vào ô mật khẩu, dùng phím tắt thoát hay xóa, làm bất cứ gì trong cửa sổ dòng lệnh hoặc phần cài đặt hệ thống, và mở liên kết có mang dữ liệu. Có chế độ chặt hơn: hỏi trước mọi thao tác.
+- **Mỗi lần một thao tác.** Khi lời xác nhận đang hiện, không gì khác chạy được, nên mô hình không thể tự duyệt yêu cầu của chính nó.
+- **Ứng dụng bị chặn.** Nêu tên những ứng dụng nó không bao giờ được đụng tới.
+- **Mật khẩu** không xuất hiện trong nhật ký, lời xác nhận hay những gì mô hình được thấy.
+
+Các quy tắc này bắt lỗi sơ suất; chúng không phải là một hộp cát cách ly. Một trang web có ý đồ xấu vẫn có thể đánh lừa mô hình theo cách không phép kiểm tra nào thấy được. Hãy quan sát nó làm gì, và dùng chế độ "hỏi trước mọi thao tác" cho việc nhạy cảm.
+
+## Làm được những gì
+
+Mọi thứ chuột và bàn phím làm được: bấm, bấm đúp, bấm phải, nhấn giữ, kéo theo đường đi, cuộn, giữ phím và nút, gõ bằng mọi ngôn ngữ, và nhấn phím tắt đúng theo bố cục bàn phím của bạn. Nó nhắm được cửa sổ phía trước, trình đơn đang mở, thanh trình đơn, Dock hoặc thanh tác vụ, trên mọi màn hình.
+
+- **Con trỏ ma.** OnTheFly hiện con trỏ riêng và nhấn các nút thông thường qua hệ thống trợ năng, nên con trỏ của bạn vẫn ở yên. Khi ứng dụng cần một cú bấm thật, con trỏ của bạn được mượn trong chốc lát rồi trả về chỗ cũ.
+- **Nhớ phím tắt.** Có sẵn một danh mục phím tắt, đọc thêm phím tắt riêng của từng ứng dụng từ trình đơn, và ưu tiên một phím tắt thay cho nhiều lần bấm.
+- **Giao diện và lời xác nhận bằng tiếng Anh, tiếng Việt và tiếng Nhật.** Ngôn ngữ hệ thống khác sẽ dùng tiếng Anh.
+- **Luôn ở trên cùng.** Thanh lệnh và con trỏ ma nằm trên mọi thứ, kể cả ứng dụng toàn màn hình.
+- **Gọn gàng.** Ẩn thanh lệnh vào thanh trình đơn (khay hệ thống trên Windows). Bấm vào biểu tượng để mở nhanh ô nói và gõ; bấm phải để mở trình đơn.
+
+Hệ điều hành không cho bất kỳ ứng dụng nào thuộc loại này điều khiển màn hình đăng nhập hay màn hình khóa, hộp thoại xin quyền quản trị, và một số ô mật khẩu.
+
+## Giọng nói
+
+Việc chuyển giọng nói thành chữ chạy ngay trên máy bạn bằng Whisper (whisper.cpp). Phần giọng nói không gửi những gì bạn nói đi đâu cả.
+
+- **Nghe liên tục.** Bấm micrô một lần; OnTheFly nhận ra khi bạn ngừng nói, thực hiện yêu cầu, rồi nghe tiếp yêu cầu sau. Vẫn có phím tắt nhấn-để-nói.
+- **Chữ hiện ngay.** Lời bạn nói hiện lên thanh lệnh trong lúc bạn nói.
+- **Tên riêng cần biết.** Danh sách tên ứng dụng và trang web có sẵn (và tên của riêng bạn, trong phần cài đặt) giúp nó viết đúng những tên như VnExpress.
+- **Micrô của bạn.** Chọn micrô muốn dùng; OnTheFly báo nếu không nghe được gì từ micrô đó.
+
+Lần chạy đầu tiên, bạn chọn ngôn ngữ mình nói, và mô hình phù hợp được tải về kèm thanh tiến trình. Mô hình không bao giờ được đóng gói sẵn trong ứng dụng, và mọi lượt tải đều được kiểm tra mã băm:
+
+| Mô hình | Dung lượng tải | Phù hợp cho |
+| --- | --- | --- |
+| large-v3-turbo | 574 MB | Mặc định. Chính xác nhất ở mọi ngôn ngữ, kể cả tiếng Việt |
+| small | 190 MB | Nhẹ hơn; tạm được với các ngôn ngữ khác |
+| base | 60 MB | Trên thực tế chỉ hợp tiếng Anh |
+| tiny | 32 MB | Lệnh tiếng Anh ngắn trên máy chậm |
+
+Micrô chỉ mở khi OnTheFly đang nghe (nút micrô chuyển sang màu đỏ), và mô hình được gỡ khỏi bộ nhớ sau năm phút không dùng.
+
+## Nhẹ máy
+
+Không thăm dò định kỳ, không chụp màn hình liên tục, không bộ hẹn giờ chạy nền. Màn hình chỉ được chụp khi mô hình yêu cầu nhìn, và cây trợ năng được ưu tiên hơn ảnh chụp ở những chỗ nó đã đủ.
+
+## Dựng từ mã nguồn
+
+Cần Rust (bản stable), Node 22 trở lên, pnpm và CMake. Trên macOS cần thêm Xcode command line tools; trên Windows cần MSVC build tools và LLVM.
+
+```sh
+pnpm install
+pnpm tauri dev      # chạy khi phát triển
+pnpm tauri build    # tạo bộ cài
+cargo test --workspace
+```
+
+**macOS được dựng trên máy Mac**, không phải trên CI: `scripts/build-mac.sh` (thêm `--open` để mở kết quả). Đặt `APPLE_SIGNING_IDENTITY` là một chứng chỉ lấy từ `security find-identity -v -p codesigning` để các quyền riêng tư bạn đã cấp còn hiệu lực sau mỗi lần dựng lại; nếu không, ứng dụng được ký tạm và macOS sẽ hỏi lại sau mỗi lần dựng. OnTheFly chạy trên macOS 12.3 trở lên.
+
+**Windows được kiểm tra trên CI**: quy trình `Windows check` dựng và chạy kiểm thử trên máy Windows. Nó chỉ chạy khi được khởi động bằng tay, tự bỏ qua khi kho mã ở chế độ riêng tư, và không lưu lại gì.
+
+Trên macOS, khi được hỏi, hãy cấp cho OnTheFly quyền Ghi màn hình và Trợ năng trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật. Chụp màn hình cần macOS 14 trở lên.
+
+Phím tắt mặc định: `Ctrl+Alt+Space` hiện hoặc ẩn thanh lệnh, giữ `Ctrl+Alt+T` để nói. Cả hai đều đổi được trong phần cài đặt.
+
+## Bố cục mã nguồn
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `crates/onthefly-types` | Hợp đồng chung: các kiểu và trait |
+| `crates/onthefly-control` | Lớp an toàn (đường duy nhất để chạm tới hệ điều hành) |
+| `crates/onthefly-macos`, `crates/onthefly-windows` | Màn hình, trợ năng và nhập liệu theo từng hệ điều hành |
+| `crates/onthefly-agent` | Công cụ, máy chủ MCP nội bộ, và các kết nối Claude Code, Anthropic, tương thích OpenAI |
+| `crates/onthefly-voice` | Thu âm, nhận biết quãng ngừng và Whisper |
+| `src-tauri` | Vỏ ứng dụng: cửa sổ, khay hệ thống, phím tắt |
+| `src` | Giao diện thanh lệnh và cài đặt (TypeScript, không dùng framework) |
+| `design` | Bản vẽ gốc của biểu tượng |
+
+Linux sẽ được hỗ trợ sau macOS và Windows.
+
+## Giấy phép
+
+MIT hoặc Apache-2.0, tùy bạn chọn.

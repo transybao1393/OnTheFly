@@ -1,19 +1,37 @@
-# OnTheFly
+<p align="center">
+  <img src="design/app-icon.svg" alt="OnTheFly logo" width="128" height="128">
+</p>
 
-Open-source desktop control for Claude, by voice or text. Ask in a small floating bar, and Claude sees your screen and uses your mouse and keyboard to do it. Built with Tauri 2 and Rust for macOS and Windows.
+<h1 align="center">OnTheFly</h1>
 
-> **Status: early development (0.1.0).** The macOS build runs and its safety layer, local server, providers and voice engine are tested, but screen capture and input have not yet been verified end to end on a real screen. The Windows backend compiles but has never been run. Do not rely on it yet.
+<p align="center">
+  Let an AI model use your computer for you, by voice or text.<br>
+  Open source. Built with Tauri 2 and Rust for macOS and Windows.
+</p>
 
-## How it connects to Claude
+<p align="center">
+  <b>English</b> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a>
+</p>
 
-You bring your own Claude. Nothing is bundled and there is no OnTheFly account.
+Ask in a small floating bar, and the model sees your screen and uses your mouse and keyboard to do it. You choose the model: Claude, OpenAI's models, or one running on your own computer.
+
+> **Status: early development (0.1.0).** The macOS build runs and its safety layer, local server, providers and voice engine are covered by automated tests, but control of a real screen has not yet been verified end to end. The OpenAI-compatible provider has only been tested against a fake server. The Windows backend compiles but has never been run. Do not rely on it yet.
+
+## Choose your model
+
+You bring your own model. Nothing is bundled and there is no OnTheFly account.
 
 | Connection | What you need | Cost |
 | --- | --- | --- |
 | Claude Code | Claude Code installed and signed in | Uses your existing plan |
-| Anthropic API key | A key from the Anthropic Console, stored in the OS keychain | Pay per use |
+| Anthropic API key | A key from the Anthropic Console | Pay per use |
+| OpenAI or compatible | An OpenAI API key, or the address of a compatible server such as Ollama or LM Studio | Pay per use for OpenAI; free for a local model |
 
-OnTheFly also runs a local MCP server (127.0.0.1 only, bearer token), so any MCP client can drive it. Settings → Connection shows the command that registers it with your own Claude Code session.
+API keys are stored in the operating system's keychain, never in a settings file. A model used through the OpenAI-compatible connection must be able to read images and call tools.
+
+### Use OnTheFly from another AI program
+
+OnTheFly also runs a local MCP server (127.0.0.1 only, bearer token), so a program that has its own model can use OnTheFly's mouse and keyboard tools. Settings → Connection shows what to copy for Claude Code, Codex and Gemini CLI, and the raw address and header for anything else. The ChatGPT app cannot connect this way, because it only reaches servers on the internet.
 
 ## Safety
 
@@ -33,14 +51,23 @@ These rules catch mistakes; they are not a sandbox. A hostile web page can still
 Everything a mouse and keyboard can: click, double-click, right-click, long-press, drag along a path, scroll, hold keys and buttons, type in any language, and press shortcuts that follow your keyboard layout. It can target the window in front, open menus, the menu bar, the Dock or taskbar, on any monitor.
 
 - **Ghost pointer.** OnTheFly shows its own pointer and presses standard controls through the accessibility system, so your pointer stays where it is. Where an app needs a real click, your pointer is borrowed briefly and put back.
-- **Shortcut memory.** It reads each app's shortcuts from its menus, remembers them, and prefers one shortcut over several clicks. You can add your own in settings.
-- **English and Vietnamese** interface, confirmations and voice.
+- **Shortcut memory.** It ships with a built-in catalogue of shortcuts, reads each app's own from its menus, and prefers one shortcut over several clicks.
+- **English, Vietnamese and Japanese** interface and confirmations. Other system languages fall back to English.
+- **Above everything.** The bar and the ghost pointer stay on top, including over full-screen apps.
+- **Out of the way.** Hide the bar into the menu bar (the tray on Windows). Click the icon for a quick voice and text box; right-click for the menu.
 
 The operating system does not let any app like this control the login or lock screen, administrator prompts, or some password fields.
 
 ## Voice
 
-Push-to-talk speech-to-text runs on your computer with Whisper (whisper.cpp). Nothing you say is sent anywhere by the voice engine. The default model downloads by itself on first launch (you can cancel), and every download is checksum-verified:
+Speech-to-text runs on your computer with Whisper (whisper.cpp). Nothing you say is sent anywhere by the voice engine.
+
+- **Keeps listening.** Press the microphone once; OnTheFly hears when you pause, carries out the request, then listens for the next one. Push-to-talk is still there on a shortcut.
+- **Live text.** Your words appear in the bar as you speak.
+- **Names it should know.** A built-in list of app and site names (and your own, in settings) helps it spell names such as VnExpress correctly.
+- **Your microphone.** Pick which one to use; OnTheFly warns you if it hears nothing from it.
+
+On first launch you choose the language you speak, and the matching model downloads with a progress bar. Models are never bundled with the app, and every download is checksum-verified:
 
 | Model | Download | Good for |
 | --- | --- | --- |
@@ -49,7 +76,7 @@ Push-to-talk speech-to-text runs on your computer with Whisper (whisper.cpp). No
 | base | 60 MB | English only in practice |
 | tiny | 32 MB | Quick English commands on slow machines |
 
-The microphone is open only while you hold the talk shortcut or the microphone button, and the model is unloaded after five idle minutes.
+The microphone is open only while OnTheFly is listening (the microphone button turns red), and the model is unloaded after five idle minutes.
 
 ## Light on resources
 
@@ -81,10 +108,11 @@ Default shortcuts: `Ctrl+Alt+Space` shows or hides the bar, hold `Ctrl+Alt+T` to
 | `crates/onthefly-types` | The shared contract: types and traits |
 | `crates/onthefly-control` | Safety layer (the only way to reach the OS) |
 | `crates/onthefly-macos`, `crates/onthefly-windows` | Screen, accessibility and input per OS |
-| `crates/onthefly-agent` | Tools, local MCP server, Claude Code and API providers |
-| `crates/onthefly-voice` | Whisper push-to-talk |
+| `crates/onthefly-agent` | Tools, local MCP server, and the Claude Code, Anthropic and OpenAI-compatible providers |
+| `crates/onthefly-voice` | Recording, pause detection and Whisper |
 | `src-tauri` | The app shell: windows, tray, shortcuts |
 | `src` | The bar and settings UI (TypeScript, no framework) |
+| `design` | Icon source drawings |
 
 Linux is planned after macOS and Windows.
 

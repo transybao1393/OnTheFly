@@ -54,3 +54,9 @@ dist-ssr
 
 # Local tool state
 .claude/
+
+# Tool caches and test output
+.vite/
+coverage/
+*.orig
+*.rej
