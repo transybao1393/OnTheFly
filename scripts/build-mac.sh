@@ -29,6 +29,13 @@ if [ "${1:-}" = "--trace" ]; then
   shift
 fi
 
+# Keep this computer's folder names out of the app: compilers write the full
+# path of every source file into the binary (for panic and assert messages),
+# and that path holds the account name of whoever built it.
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=/build --remap-path-prefix=$PWD=/build/onthefly"
+export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$HOME=/build"
+export CXXFLAGS="${CXXFLAGS:-} -ffile-prefix-map=$HOME=/build"
+
 pnpm install --frozen-lockfile
 if [ -n "$TRACE" ]; then
   echo "Tracing build: writes the diagnostic log. Not for release."
@@ -42,6 +49,9 @@ codesign --verify --deep --strict "$APP"
 # Says which kind of build this is; scripts/notarize-mac.sh reads it, so a
 # tracing build is never notarised and shared by mistake.
 if [ -n "$TRACE" ]; then echo trace; else echo release; fi > target/release/bundle/macos/build-kind
+if strings "$APP"/Contents/MacOS/* | grep -q "$HOME"; then
+  echo "Warning: the app still contains paths under $HOME." >&2
+fi
 echo "Built $PWD/$APP"
 
 case "${1:-}" in
