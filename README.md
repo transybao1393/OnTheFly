@@ -10,6 +10,16 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/release-v0.1.0-C1121F" alt="Release v0.1.0"></a>
+  <a href="#licence"><img src="https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-blue" alt="License: MIT or Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/macOS-12.3%2B%20%C2%B7%20Apple%20Silicon-black?logo=apple" alt="macOS 12.3 or later, Apple Silicon">
+  <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2">
+  <img src="https://img.shields.io/badge/Rust-2024%20edition-B7410E?logo=rust&logoColor=white" alt="Rust, 2024 edition">
+  <img src="https://img.shields.io/badge/notarised-by%20Apple-success" alt="Notarised by Apple">
+  <img src="https://img.shields.io/badge/interface-EN%20%C2%B7%20VI%20%C2%B7%20JA-informational" alt="Interface in English, Vietnamese and Japanese">
+</p>
+
+<p align="center">
   <b>English</b> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a>
 </p>
 
