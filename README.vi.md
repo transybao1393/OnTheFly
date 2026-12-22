@@ -6,7 +6,16 @@
 
 <p align="center">
   Để mô hình AI dùng máy tính thay bạn, bằng giọng nói hoặc chữ.<br>
-  Mã nguồn mở. Viết bằng Tauri 2 và Rust, cho macOS và Windows.
+  Mã nguồn mở, và rất nhẹ: cả ứng dụng chỉ là một bản tải 4,9 MB.
+</p>
+
+<p align="center">
+  <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/ph%C3%A1t%20h%C3%A0nh-v0.1.0-C1121F" alt="phát hành v0.1.0"></a>
+  <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/t%E1%BA%A3i%20v%E1%BB%81-4.9%20MB-success" alt="Dung lượng tải về: 4,9 MB"></a>
+  <a href="#giấy-phép"><img src="https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT%20%7C%20Apache--2.0-blue" alt="Giấy phép: MIT hoặc Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/macOS-12.3%2B%20%C2%B7%20Apple%20Silicon-black?logo=apple" alt="macOS 12.3 trở lên, Apple Silicon">
+  <img src="https://img.shields.io/badge/c%C3%B4ng%20ch%E1%BB%A9ng-b%E1%BB%9Fi%20Apple-success" alt="Đã được Apple công chứng">
+  <img src="https://img.shields.io/badge/giao%20di%E1%BB%87n-EN%20%C2%B7%20VI%20%C2%B7%20JA-informational" alt="Giao diện tiếng Anh, tiếng Việt và tiếng Nhật">
 </p>
 
 <p align="center">
