@@ -15,8 +15,6 @@
 
 Bạn yêu cầu trong một thanh nhỏ nổi trên màn hình; mô hình nhìn màn hình của bạn rồi dùng chuột và bàn phím để làm việc đó. Bạn chọn mô hình: Claude, các mô hình của OpenAI, hoặc một mô hình chạy ngay trên máy bạn.
 
-> **Tình trạng: đang phát triển, giai đoạn đầu (0.1.0).** Bản macOS đã chạy được; lớp an toàn, máy chủ nội bộ, các kết nối mô hình và phần giọng nói đều có kiểm thử tự động, nhưng việc điều khiển một màn hình thật chưa được kiểm chứng từ đầu đến cuối. Kết nối tương thích OpenAI mới chỉ được thử với máy chủ giả. Phần Windows biên dịch được nhưng chưa từng chạy. Chưa nên dựa vào phần mềm này.
-
 ## Xem thử
 
 Các đoạn dưới đây quay giao diện thật. Yêu cầu trong đó là mô phỏng, nên không có hình nào là quay một màn hình thật đang được điều khiển.

@@ -2,7 +2,7 @@
 
 ## 0.1.0 (first release)
 
-The first public build. Early: see the status note in the README before relying on it.
+The first public build.
 
 **What it does**
 

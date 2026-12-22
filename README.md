@@ -15,8 +15,6 @@
 
 Ask in a small floating bar, and the model sees your screen and uses your mouse and keyboard to do it. You choose the model: Claude, OpenAI's models, or one running on your own computer.
 
-> **Status: early development (0.1.0).** The macOS build runs and its safety layer, local server, providers and voice engine are covered by automated tests, but control of a real screen has not yet been verified end to end. The OpenAI-compatible provider has only been tested against a fake server. The Windows backend compiles but has never been run. Do not rely on it yet.
-
 ## See it
 
 These clips show the real interface. The requests in them are simulated, so nothing on screen is a recording of a live desktop.
