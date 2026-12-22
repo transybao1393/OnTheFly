@@ -1,0 +1,7 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- Orbit: the O of OnTheFly as an orbit, a red dot flying round it. BeluMind Black, White, Red. -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#0A0A0A"/>
+  <circle cx="512" cy="512" r="232" fill="none" stroke="#FFFFFF" stroke-width="72"/>
+  <circle cx="691" cy="333" r="116" fill="#0A0A0A"/>
+  <circle cx="691" cy="333" r="72" fill="#C1121F"/>
+</svg>

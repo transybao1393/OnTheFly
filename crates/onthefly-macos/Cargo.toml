@@ -1,0 +1,15 @@
+[package]
+name = "onthefly-macos"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "macOS backend (screen capture, accessibility, input) for OnTheFly"
+
+# Everything is macOS-only: on other targets this crate compiles to nothing.
+[target.'cfg(target_os = "macos")'.dependencies]
+onthefly-types.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+# Only used to talk to ScreenCaptureKit (already in the tree through Tauri).
+objc2 = "0.6"
+block2 = "0.6"

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title data-i18n="settings.title">OnTheFly settings</title>
+    <link rel="stylesheet" href="/src/base.css" />
+    <link rel="stylesheet" href="/src/settings.css" />
+    <script type="module" src="/src/settings.ts"></script>
+  </head>
+
+  <body class="settings-page">
+    <nav class="sidebar" data-i18n-aria-label="settings.nav.label">
+      <ul>
+        <li><a href="#connection" data-section="connection" data-i18n="settings.nav.connection"></a></li>
+        <li><a href="#voice" data-section="voice" data-i18n="settings.nav.voice"></a></li>
+        <li><a href="#safety" data-section="safety" data-i18n="settings.nav.safety"></a></li>
+        <li><a href="#permissions" data-section="permissions" data-i18n="settings.nav.permissions"></a></li>
+        <li><a href="#about" data-section="about" data-i18n="settings.nav.about"></a></li>
+      </ul>
+      <div class="sidebar-foot">
+        <label class="field-label" for="ui-language" data-i18n="settings.language.label"></label>
+        <select id="ui-language" class="select"></select>
+        <p id="save-state" class="save-state" role="status" aria-live="polite"></p>
+      </div>
+    </nav>
+
+    <main id="content" class="content" tabindex="-1">
+      <p id="load-error" class="box notice" data-tone="error" role="alert" hidden></p>
+
+      <!-- Connection -->
+      <section id="section-connection" aria-labelledby="h-connection" hidden>
+        <h1 id="h-connection" data-i18n="conn.heading"></h1>
+        <p class="intro" data-i18n="conn.intro"></p>
+
+        <fieldset class="group">
+          <legend data-i18n="conn.provider.legend"></legend>
+          <label class="choice">
+            <input type="radio" name="provider" value="claude_code" />
+            <span>
+              <span class="choice-title" data-i18n="conn.provider.claudeCode"></span>
+              <span class="note" data-i18n="conn.provider.claudeCode.note"></span>
+            </span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="provider" value="anthropic_api" />
+            <span>
+              <span class="choice-title" data-i18n="conn.provider.api"></span>
+              <span class="note" data-i18n="conn.provider.api.note"></span>
+            </span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="provider" value="openai" />
+            <span>
+              <span class="choice-title" data-i18n="conn.provider.openai"></span>
+              <span class="note" data-i18n="conn.provider.openai.note"></span>
+            </span>
+          </label>
+        </fieldset>
+
+        <div id="panel-claude-code" class="group" hidden>
+          <h2 data-i18n="conn.cc.heading"></h2>
+          <p id="cc-status" class="box notice"></p>
+        </div>
+
+        <div id="panel-api" class="group" hidden>
+          <h2 data-i18n="conn.api.heading"></h2>
+          <form id="key-form" class="field">
+            <label class="label" for="api-key" data-i18n="conn.api.keyLabel"></label>
+            <div class="copy-row">
+              <input id="api-key" class="input grow" type="password" autocomplete="off" spellcheck="false" aria-describedby="api-key-note" />
+              <button type="submit" id="key-save" class="btn btn-primary" data-i18n="conn.api.save"></button>
+              <button type="button" id="key-remove" class="btn btn-danger" data-i18n="conn.api.remove" hidden></button>
+            </div>
+            <p id="api-key-note" class="note" data-i18n="conn.api.keyNote"></p>
+            <p id="key-state" class="note strong" role="status" aria-live="polite"></p>
+          </form>
+          <div class="field">
+            <label class="label" for="api-model" data-i18n="conn.api.modelLabel"></label>
+            <input id="api-model" class="input wide" type="text" autocomplete="off" spellcheck="false" aria-describedby="api-model-note" />
+            <p id="api-model-note" class="note" data-i18n="conn.api.modelNote"></p>
+          </div>
+        </div>
+
+        <div id="panel-openai" class="group" hidden>
+          <h2 data-i18n="conn.openai.heading"></h2>
+          <div class="field">
+            <label class="label" for="openai-url" data-i18n="conn.openai.urlLabel"></label>
+            <input id="openai-url" class="input wide" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1" aria-describedby="openai-url-note" />
+            <p id="openai-url-note" class="note" data-i18n="conn.openai.urlNote"></p>
+          </div>
+          <div class="field">
+            <label class="label" for="openai-model" data-i18n="conn.openai.modelLabel"></label>
+            <input id="openai-model" class="input wide" type="text" autocomplete="off" spellcheck="false" aria-describedby="openai-model-note" />
+            <p id="openai-model-note" class="note" data-i18n="conn.openai.modelNote"></p>
+          </div>
+          <form id="openai-key-form" class="field">
+            <label class="label" for="openai-key" data-i18n="conn.api.keyLabel"></label>
+            <div class="copy-row">
+              <input id="openai-key" class="input grow" type="password" autocomplete="off" spellcheck="false" aria-describedby="openai-key-note" />
+              <button type="submit" id="openai-key-save" class="btn btn-primary" data-i18n="conn.api.save"></button>
+              <button type="button" id="openai-key-remove" class="btn btn-danger" data-i18n="conn.api.remove" hidden></button>
+            </div>
+            <p id="openai-key-note" class="note" data-i18n="conn.openai.keyNote"></p>
+            <p id="openai-key-state" class="note strong" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <!-- The other direction: programs that bring their own model and use OnTheFly's tools. -->
+        <div class="group">
+          <h2 data-i18n="conn.others.heading"></h2>
+          <p class="note" data-i18n="conn.others.intro"></p>
+          <div class="field">
+            <label class="label" for="mcp-client" data-i18n="conn.others.programLabel"></label>
+            <select id="mcp-client" class="select"></select>
+          </div>
+          <div class="field">
+            <p class="note" id="cc-command-label"></p>
+            <div class="copy-row copy-code">
+              <code id="cc-command" class="box code-box" tabindex="0" aria-labelledby="cc-command-label"></code>
+              <button type="button" id="cc-copy" class="btn" data-i18n="conn.copy"></button>
+            </div>
+            <p id="cc-copy-state" class="note" role="status" aria-live="polite"></p>
+          </div>
+          <p class="note" data-i18n="conn.others.secret"></p>
+          <p class="note" data-i18n="conn.others.chatgpt"></p>
+          <p class="note closing"><span data-i18n="conn.cc.urlLabel"></span>: <code id="cc-url"></code></p>
+        </div>
+      </section>
+
+      <!-- Voice -->
+      <section id="section-voice" aria-labelledby="h-voice" hidden>
+        <h1 id="h-voice" data-i18n="voice.heading"></h1>
+        <p class="intro" data-i18n="voice.intro"></p>
+
+        <div class="group">
+          <!-- Language first: choosing it picks the model and downloads it if needed. -->
+          <div class="field">
+            <label class="label" for="voice-language" data-i18n="voice.language.label"></label>
+            <select id="voice-language" class="select" aria-describedby="voice-rec"></select>
+            <div class="rec-row">
+              <p id="voice-rec" class="rec-text"></p>
+              <button type="button" id="voice-rec-download" class="btn btn-small btn-primary" hidden></button>
+              <button type="button" id="voice-rec-cancel" class="btn btn-small" data-i18n="voice.model.cancel" hidden></button>
+            </div>
+            <progress id="voice-rec-progress" class="rec-progress" max="100" value="0" data-i18n-aria-label="voice.rec.progressLabel" hidden></progress>
+            <p id="voice-rec-error" class="box notice" data-tone="error" role="alert" hidden></p>
+            <p class="note" data-i18n="voice.language.note"></p>
+            <p id="voice-language-warning" class="box notice" data-tone="warn" role="status" hidden data-i18n="voice.language.englishOnlyWarning"></p>
+            <p id="voice-vi-warning" class="box notice" data-tone="warn" role="status" hidden data-i18n="voice.language.viWeakModelWarning"></p>
+          </div>
+          <div class="field">
+            <p class="label" id="talk-hotkey-label" data-i18n="voice.hotkey.label"></p>
+            <div id="talk-hotkey" class="hotkey" data-labelledby="talk-hotkey-label"></div>
+            <p class="note" data-i18n="voice.hotkey.note"></p>
+          </div>
+          <div class="field">
+            <label class="label" for="voice-microphone" data-i18n="voice.microphone.label"></label>
+            <select id="voice-microphone" class="select" aria-describedby="voice-microphone-note"></select>
+            <p id="voice-microphone-note" class="note" data-i18n="voice.microphone.note"></p>
+          </div>
+          <div class="field">
+            <label class="label" for="voice-names" data-i18n="voice.names.label"></label>
+            <textarea id="voice-names" class="input textarea" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="voice-names-note" data-i18n-placeholder="voice.names.placeholder"></textarea>
+            <p id="voice-names-note" class="note" data-i18n="voice.names.note"></p>
+          </div>
+          <div class="field">
+            <label class="choice">
+              <input type="checkbox" id="voice-hands-free" />
+              <span>
+                <span class="choice-title" data-i18n="voice.handsFree.label"></span>
+                <span class="note" data-i18n="voice.handsFree.note"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <details id="voice-advanced" class="group disclosure">
+          <summary data-i18n="voice.advanced.summary"></summary>
+          <p class="note" data-i18n="voice.models.note"></p>
+          <ul id="voice-models" class="rows" data-i18n-aria-label="voice.models.legend"></ul>
+          <p id="voice-models-state" class="note" role="status" aria-live="polite"></p>
+        </details>
+      </section>
+
+      <!-- Safety -->
+      <section id="section-safety" aria-labelledby="h-safety" hidden>
+        <h1 id="h-safety" data-i18n="safety.heading"></h1>
+        <p class="intro" data-i18n="safety.intro"></p>
+
+        <fieldset class="group">
+          <legend data-i18n="safety.confirm.legend"></legend>
+          <label class="choice">
+            <input type="radio" name="confirm-mode" value="risky_only" />
+            <span>
+              <span class="choice-title" data-i18n="safety.confirm.risky"></span>
+              <span class="note" data-i18n="safety.confirm.risky.note"></span>
+            </span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="confirm-mode" value="every_action" />
+            <span>
+              <span class="choice-title" data-i18n="safety.confirm.every"></span>
+              <span class="note" data-i18n="safety.confirm.every.note"></span>
+            </span>
+          </label>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend data-i18n="safety.pointer.legend"></legend>
+          <label class="choice">
+            <input type="radio" name="pointer-mode" value="ghost" />
+            <span>
+              <span class="choice-title" data-i18n="safety.pointer.ghost"></span>
+              <span class="note" data-i18n="safety.pointer.ghost.note"></span>
+            </span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="pointer-mode" value="real" />
+            <span>
+              <span class="choice-title" data-i18n="safety.pointer.real"></span>
+              <span class="note" data-i18n="safety.pointer.real.note"></span>
+            </span>
+          </label>
+        </fieldset>
+
+        <div class="group">
+          <h2 id="blocked-heading" data-i18n="safety.blocked.heading"></h2>
+          <p class="note" data-i18n="safety.blocked.note"></p>
+          <form id="blocked-form" class="copy-row">
+            <label class="visually-hidden" for="blocked-input" data-i18n="safety.blocked.inputLabel"></label>
+            <input id="blocked-input" class="input grow" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="safety.blocked.placeholder" />
+            <button type="submit" class="btn" data-i18n="safety.blocked.add"></button>
+          </form>
+          <ul id="blocked-list" class="rows" data-i18n-aria-label="safety.blocked.listLabel"></ul>
+          <p id="blocked-empty" class="note" data-i18n="safety.blocked.empty"></p>
+        </div>
+
+        <div class="group">
+          <h2 data-i18n="safety.stop.heading"></h2>
+          <ul class="bullets">
+            <li data-i18n="safety.stop.esc"></li>
+            <li data-i18n="safety.stop.button"></li>
+            <li id="stop-touch"></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Shortcuts -->
+      <section id="section-shortcuts" aria-labelledby="h-shortcuts" hidden>
+        <h1 id="h-shortcuts" data-i18n="shortcuts.heading"></h1>
+        <p class="intro" data-i18n="shortcuts.intro"></p>
+
+        <form id="shortcut-form" class="group" novalidate>
+          <h2 data-i18n="shortcuts.add.heading"></h2>
+          <div class="shortcut-fields">
+            <div class="field">
+              <label class="label" for="shortcut-app" data-i18n="shortcuts.app.label"></label>
+              <input id="shortcut-app" class="input wide" type="text" maxlength="80" autocomplete="off" spellcheck="false" data-i18n-placeholder="shortcuts.app.placeholder" />
+            </div>
+            <div class="field">
+              <p class="label" id="shortcut-keys-label" data-i18n="shortcuts.keys.label"></p>
+              <div id="shortcut-keys" class="hotkey" data-labelledby="shortcut-keys-label"></div>
+            </div>
+            <div class="field">
+              <label class="label" for="shortcut-action" data-i18n="shortcuts.action.label"></label>
+              <input id="shortcut-action" class="input wide" type="text" maxlength="120" autocomplete="off" data-i18n-placeholder="shortcuts.action.placeholder" />
+            </div>
+          </div>
+          <div class="copy-row">
+            <button type="submit" id="shortcut-add" class="btn btn-primary" data-i18n="shortcuts.add"></button>
+            <p id="shortcut-error" class="note error-text" role="alert"></p>
+          </div>
+        </form>
+
+        <div class="group">
+          <table id="shortcut-table" class="table" hidden>
+            <caption class="visually-hidden" data-i18n="shortcuts.list.caption"></caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="shortcuts.app.label"></th>
+                <th scope="col" data-i18n="shortcuts.keys.label"></th>
+                <th scope="col" data-i18n="shortcuts.action.label"></th>
+                <th scope="col"><span class="visually-hidden" data-i18n="shortcuts.remove"></span></th>
+              </tr>
+            </thead>
+            <tbody id="shortcut-rows"></tbody>
+          </table>
+          <p id="shortcut-empty" class="note" data-i18n="shortcuts.empty"></p>
+        </div>
+      </section>
+
+      <!-- Permissions -->
+      <section id="section-permissions" aria-labelledby="h-permissions" hidden>
+        <h1 id="h-permissions" data-i18n="perm.heading"></h1>
+        <p class="intro" data-i18n="perm.intro"></p>
+        <ul id="perm-list" class="rows group"></ul>
+        <p id="perm-error" class="box notice" data-tone="error" role="alert" hidden></p>
+        <p class="note closing" data-i18n="perm.refreshNote"></p>
+      </section>
+
+      <!-- About -->
+      <section id="section-about" aria-labelledby="h-about" hidden>
+        <h1 id="h-about" data-i18n="about.heading"></h1>
+        <dl class="facts group">
+          <dt data-i18n="about.version"></dt>
+          <dd id="about-version"></dd>
+          <dt data-i18n="about.licence"></dt>
+          <dd data-i18n="about.licence.value"></dd>
+          <dt data-i18n="about.source"></dt>
+          <dd>
+            <code id="about-repo"></code>
+            <button type="button" id="about-open-repo" class="btn btn-small" data-i18n="about.source.open"></button>
+          </dd>
+        </dl>
+        <div class="group">
+          <div class="field">
+            <p class="label" id="bar-hotkey-label" data-i18n="about.hotkey.label"></p>
+            <div id="bar-hotkey" class="hotkey" data-labelledby="bar-hotkey-label"></div>
+            <p class="note" data-i18n="about.hotkey.note"></p>
+          </div>
+        </div>
+        <div class="group">
+          <button type="button" id="quit" class="btn" data-i18n="about.quit"></button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

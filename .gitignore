@@ -1,0 +1,56 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Rust
+/target
+# Local models and secrets
+*.bin
+.env
+
+# The speech-detector weights are part of the source (see crates/onthefly-voice/src/vad.rs).
+!crates/onthefly-voice/assets/ggml-silero-v5.1.2.bin
+
+# Build output and generated files
+/src-tauri/target
+/src-tauri/gen/schemas
+*.tsbuildinfo
+*.dmg
+*.app
+*.msi
+*.exe
+
+# Signing material and credentials: never commit
+*.p12
+*.pem
+*.key
+*.cer
+*.mobileprovision
+.env.*
+
+# Downloaded speech models
+*.gguf
+
+# Local tool state
+.claude/

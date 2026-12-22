@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings",
+  "description": "The settings window: listen for shell events, and open the project page (and nothing else) in the default browser.",
+  "windows": ["settings"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://github.com/transybao1393/OnTheFly" },
+        { "url": "https://github.com/transybao1393/OnTheFly/*" }
+      ]
+    }
+  ]
+}

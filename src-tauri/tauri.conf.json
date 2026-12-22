@@ -1,0 +1,86 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OnTheFly",
+  "version": "0.1.0",
+  "identifier": "dev.onthefly.app",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "bar",
+        "title": "OnTheFly",
+        "url": "index.html",
+        "width": 720,
+        "height": 108,
+        "center": true,
+        "visible": false,
+        "focus": true,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visibleOnAllWorkspaces": true,
+        "contentProtected": true,
+        "acceptFirstMouse": true,
+        "backgroundThrottling": "disabled"
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self'",
+        "img-src": "'self' data:",
+        "font-src": "'self'",
+        "connect-src": "ipc: http://ipc.localhost",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'",
+        "frame-src": "'none'",
+        "frame-ancestors": "'none'"
+      },
+      "devCsp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data:",
+        "connect-src": "ipc: http://ipc.localhost ws://localhost:1420 ws://localhost:1421",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../src/fonts/OFL-InterTight.txt": "licenses/OFL-InterTight.txt",
+      "../src/fonts/OFL-GeistMono.txt": "licenses/OFL-GeistMono.txt",
+      "../crates/onthefly-voice/assets/silero-vad-LICENSE.txt": "licenses/silero-vad-LICENSE.txt",
+      "../src/fonts/OFL-Geist.txt": "licenses/OFL-Geist.txt"
+    },
+    "macOS": {
+      "minimumSystemVersion": "12.3",
+      "entitlements": "Entitlements.plist"
+    }
+  }
+}

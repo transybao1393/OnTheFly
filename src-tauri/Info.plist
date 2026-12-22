@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>OnTheFly listens only while you hold the talk shortcut or the microphone button, and turns your speech into text on this computer.</string>
+  <key>LSUIElement</key>
+  <true/>
+</dict>
+</plist>

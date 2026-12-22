@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title data-i18n="bar.title">OnTheFly</title>
+    <link rel="stylesheet" href="/src/base.css" />
+    <link rel="stylesheet" href="/src/bar.css" />
+    <script type="module" src="/src/bar.ts"></script>
+  </head>
+
+  <body class="bar-page">
+    <main id="root" class="shell" data-state="idle">
+      <!-- Confirmation card. Sits above everything; the bar below is inert while it is open. -->
+      <section
+        id="confirm"
+        class="card"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-summary"
+        data-drag
+        hidden
+      >
+        <h2 id="confirm-title" data-i18n="confirm.title"></h2>
+        <p class="field-label" data-i18n="confirm.summaryLabel"></p>
+        <p id="confirm-summary" class="confirm-summary" data-no-drag></p>
+        <p class="field-label" data-i18n="confirm.reasonLabel"></p>
+        <p id="confirm-reason" class="confirm-text" data-no-drag></p>
+        <div id="confirm-intent-block" class="claim" hidden>
+          <p class="field-label" data-i18n="confirm.intentLabel"></p>
+          <p id="confirm-intent" class="confirm-text" data-no-drag></p>
+          <p class="claim-note" data-i18n="confirm.intentNote"></p>
+        </div>
+        <div class="card-actions">
+          <span id="confirm-more" class="muted" hidden></span>
+          <span class="muted" data-i18n="confirm.hint"></span>
+          <button type="button" id="confirm-allow" class="btn" data-i18n="confirm.allow"></button>
+          <button type="button" id="confirm-deny" class="btn btn-primary" data-i18n="confirm.deny"></button>
+        </div>
+      </section>
+
+      <div id="bar" class="bar" data-drag>
+        <!-- Mouse-only handle for moving the window; not in the tab order. -->
+        <div id="grip" class="grip" role="img" data-i18n-aria-label="bar.grip" data-i18n-title="bar.grip">
+          <span class="grip-pill" aria-hidden="true"></span>
+        </div>
+        <div class="bar-main">
+        <form id="prompt-form" class="prompt-row">
+          <label class="visually-hidden" for="prompt" data-i18n="bar.prompt.label"></label>
+          <input
+            id="prompt"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            data-i18n-placeholder="bar.prompt.placeholder"
+          />
+          <button type="button" id="stop" class="btn btn-stop" data-i18n-aria-label="bar.stop.label" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" /></svg>
+            <span data-i18n="bar.stop"></span>
+          </button>
+          <button type="button" id="mic" class="icon-btn" aria-pressed="false" data-i18n-aria-label="bar.mic.start" data-i18n-title="bar.mic.start">
+            <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" width="18" height="18">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+            </svg>
+          </button>
+          <button type="button" id="open-settings" class="icon-btn" data-i18n-aria-label="bar.settings" data-i18n-title="bar.settings">
+            <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" width="18" height="18">
+              <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+              <circle cx="15" cy="7" r="2" />
+              <circle cx="9" cy="17" r="2" />
+            </svg>
+          </button>
+          <!-- A window control: the bar goes away and stays in the menu bar / tray icon. -->
+          <button type="button" id="hide" class="icon-btn" data-no-drag>
+            <!-- two arrows meeting in the middle: "shrink away" -->
+            <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" width="18" height="18"><path d="M4 14h6v6M3 21l7-7M20 10h-6V4M21 3l-7 7" /></svg>
+          </button>
+        </form>
+
+        <div class="status-row">
+          <span class="dot" aria-hidden="true"></span>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+          <button type="button" id="resume" class="btn btn-small btn-primary" data-i18n="bar.resume" hidden></button>
+          <button type="button" id="log-toggle" class="btn btn-small btn-quiet" aria-expanded="false" aria-controls="log">
+            <span id="log-toggle-text" data-i18n="bar.log.show"></span>
+            <svg aria-hidden="true" class="icon chevron" viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+        </div>
+
+        <!-- The download that choosing a language starts: progress, then a one-off "ready" or "failed" line. -->
+        <div id="setup" class="setup box" hidden>
+          <div class="setup-row">
+            <p id="setup-text" class="setup-text"></p>
+            <button type="button" id="setup-open" class="btn btn-small" data-i18n="setup.openVoice" hidden></button>
+            <button type="button" id="setup-cancel" class="btn btn-small" data-i18n="setup.cancel" data-i18n-aria-label="setup.cancelLabel" hidden></button>
+            <button type="button" id="setup-dismiss" class="icon-btn icon-btn-small setup-dismiss" data-i18n-aria-label="setup.dismiss" data-i18n-title="setup.dismiss" hidden><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+          </div>
+          <progress id="setup-progress" class="setup-progress" max="100" value="0" data-i18n-aria-label="setup.progressLabel" hidden></progress>
+          <p id="setup-live" class="visually-hidden" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- First launch: which language will you speak? Choosing one starts the right download. -->
+        <div id="ask" class="ask box" role="group" aria-labelledby="ask-title" hidden>
+          <p class="ask-head"><span id="ask-title" class="ask-title" data-i18n="ask.title"></span> <span class="muted" data-i18n="ask.why"></span></p>
+          <div class="ask-row">
+            <div id="ask-choices" class="ask-choices"></div>
+            <button type="button" id="ask-skip" class="btn btn-small btn-quiet" data-i18n="ask.skip"></button>
+          </div>
+        </div>
+
+        <ul id="hints" class="hints" hidden></ul>
+
+        <div id="log" class="log" data-no-drag role="log" aria-live="off" tabindex="0" data-i18n-aria-label="bar.log.label" hidden>
+          <p id="log-empty" class="muted log-empty" data-i18n="bar.log.empty"></p>
+          <ol id="log-list" class="log-list"></ol>
+        </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

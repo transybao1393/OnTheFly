@@ -1,0 +1,586 @@
+/* The floating bar. The window itself is transparent; .shell is what you see.
+   The window is resized from bar.ts to fit .shell plus the margin below.
+
+   The bar and the confirmation are the site's card (white, hairline edge,
+   12px corners); what sits inside them is the site's tile (Paper, hairline
+   edge, 8px corners).
+
+   Insets, the same on the left and the right:
+   - tiles and buttons stop --box-inset from the edge;
+   - text and icons (the prompt, the status dot, the log's marks) sit
+     --gap-lg from the edge. */
+
+html,
+body.bar-page {
+  background: transparent;
+  overflow: hidden;
+}
+
+body.bar-page {
+  /* Room for the drop shadow, since the native window shadow is off. */
+  padding: 8px 10px 14px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.bar,
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md); /* the site's card shadow: these float over the desktop */
+}
+
+/* Opened from the menu bar / tray icon: a small triangle on the edge nearest
+   the icon shows where the box came from. A square turned 45 degrees, with
+   the bar's own fill and edge on its two outer sides. */
+.shell.quick {
+  position: relative;
+}
+.shell.quick::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: var(--caret-x, 50%);
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  transform: rotate(45deg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-top-left-radius: 2px;
+  z-index: 1;
+  pointer-events: none;
+}
+.shell.quick.quick-above::before {
+  top: auto;
+  bottom: -6px;
+  transform: rotate(225deg);
+}
+/* While listening the bar's edge is red, and so is the triangle's. */
+.shell.quick[data-state="listening"]::before {
+  border-top-color: var(--accent);
+  border-left-color: var(--accent);
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  transition: border-color var(--ease);
+}
+/* The text field has no edge of its own; the whole bar shows it instead. */
+.bar:focus-within {
+  border-color: var(--border-hover);
+}
+.bar-main {
+  flex: 1;
+  min-width: 0;
+}
+.bar .box {
+  background: var(--bg);
+}
+
+/* ---- moving the window
+   A handle runs along the whole top edge, like a title bar. A press anywhere
+   else that is not a control or selectable text also drags (bar.ts). */
+.grip {
+  flex: none;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg-inner) var(--radius-lg-inner) 0 0;
+  color: var(--border);
+  cursor: grab;
+  transition: all var(--ease);
+}
+.grip-pill {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-sm);
+  background: currentColor;
+  pointer-events: none; /* the press lands on the handle itself */
+}
+.grip:hover {
+  background: var(--hover-on-surface);
+  color: var(--gray);
+}
+.grip:active {
+  cursor: grabbing;
+}
+html.dragging,
+html.dragging * {
+  cursor: grabbing !important;
+}
+.dot,
+.status {
+  pointer-events: none; /* the press lands on the draggable row behind them */
+}
+
+/* ---- prompt row */
+.prompt-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  padding: 0 var(--box-inset) var(--gap-xs) var(--gap-lg);
+  isolation: isolate; /* keeps the microphone's ripple above the bar's background, behind the button */
+}
+
+#prompt {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-lg);
+  line-height: var(--lh-lg);
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#prompt:focus {
+  outline: none; /* the caret and the bar itself show focus */
+}
+#prompt::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+/* Words shown while they are still being spoken: not final yet. */
+#prompt.previewing {
+  color: var(--text-muted);
+}
+
+/* Stop is the red button with the square in it, always in this place. */
+.btn-stop {
+  margin-right: var(--gap-xs);
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--primary-text);
+}
+.btn-stop:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: transparent;
+}
+
+/* Recording: a red fill, and the button also reads as pressed to assistive tech. */
+#mic {
+  position: relative;
+  border-radius: 50%; /* the owner's choice: the microphone is a circle in every state, hover included */
+}
+#mic[aria-pressed="true"],
+#mic[aria-pressed="true"]:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+/* While it listens: two soft rings ripple outwards and the icon breathes.
+   Only transform and opacity move, so the work stays on the compositor, and
+   nothing runs when the microphone is closed. */
+#mic[aria-pressed="true"]::before,
+#mic[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  animation: mic-ripple 2.4s ease-out infinite;
+}
+#mic[aria-pressed="true"]::after {
+  animation-delay: 1.2s;
+}
+#mic[aria-pressed="true"] svg {
+  animation: mic-breathe 2.4s ease-in-out infinite;
+}
+@keyframes mic-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes mic-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* Seen from across the room: while it listens, the whole bar wears the Red
+   2px edge of a chosen option, fading in and out. Opacity only. */
+.shell[data-state="listening"] .bar::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: var(--border-w) solid var(--accent);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: bar-glow 2.4s ease-in-out infinite;
+}
+@keyframes bar-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---- status row */
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  min-height: 40px;
+  padding: 0 var(--box-inset) var(--gap-sm) var(--gap-lg);
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--icon);
+}
+/* Each state has its own shape as well as its own colour (and the words beside it). */
+.shell[data-state="listening"] .dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  animation: dot-pulse 2.4s ease-in-out infinite;
+}
+@keyframes dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.7;
+  }
+}
+.shell[data-state="transcribing"] .dot,
+.shell[data-state="working"] .dot {
+  background: transparent;
+  border: 2px solid var(--text);
+}
+.shell[data-state="paused"] .dot {
+  border-radius: 0;
+  background: transparent;
+  border: solid var(--text);
+  border-width: 0 3px;
+}
+.shell[data-state="stopped"] .dot {
+  border-radius: 1px;
+  background: var(--text);
+}
+.shell[data-state="finished"] .dot {
+  background: var(--ok-dot);
+}
+.shell[data-state="error"] .dot {
+  border-radius: 1px;
+  background: var(--danger);
+  transform: rotate(45deg);
+}
+
+.status {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-muted);
+  /* Up to two lines, then cut off; the full text is in the activity log. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.shell[data-state="finished"] .status,
+.shell[data-state="paused"] .status,
+.shell[data-state="stopped"] .status {
+  color: var(--text);
+}
+/* An error says what to do next, and may be the only place it is said (a
+   rejected request never reaches the activity log): show it whole. */
+.shell[data-state="error"] .status {
+  color: var(--danger);
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+}
+
+/* The chevron ends where the icon in the button above it ends. */
+#log-toggle {
+  padding-right: 7px;
+}
+.chevron {
+  flex: none;
+  transition: transform var(--ease);
+}
+#log-toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+/* ---- tiles under the status line: the language question, the setup line, hints */
+.ask,
+.setup {
+  margin: 0 var(--box-inset) var(--box-inset);
+}
+.hints {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  padding: 0 var(--box-inset) var(--box-inset);
+}
+
+/* ---- first-run hints */
+.hint {
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+.hint-open {
+  flex: 1;
+  min-width: 0;
+  padding: var(--box-pad);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+  font-weight: var(--fw-medium);
+  transition: color var(--ease);
+}
+.hint-open::after {
+  content: " ›";
+  color: var(--text-muted);
+}
+.hint-open:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hint-dismiss {
+  margin-right: 6px;
+}
+
+/* ---- automatic voice setup line */
+.setup-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  min-height: var(--control-h-sm);
+}
+.setup-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.setup-dismiss {
+  margin-right: -6px; /* as far from the edge as a hint's own × */
+}
+.setup-progress {
+  width: 100%;
+  margin: var(--gap-sm) 0 2px;
+}
+
+/* ---- first-launch language question */
+.ask-title {
+  font-weight: var(--fw-semibold);
+}
+.ask-row {
+  display: flex;
+  align-items: flex-start; /* the choices may take two lines; "Not now" stays level with the first */
+  gap: var(--gap-sm);
+  margin-top: var(--gap-sm);
+}
+.ask-choices {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+}
+.ask-size {
+  font-family: var(--mono);
+  color: var(--text-muted);
+  font-weight: var(--fw-regular);
+}
+
+/* ---- activity log: a section under a hairline, as the site divides its sections */
+.log {
+  max-height: 300px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-lg-inner) var(--radius-lg-inner);
+  /* The column of marks is centred under the status dot; the text starts where the status text does. */
+  padding: 10px var(--gap-lg) var(--gap-md) 11px;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: auto;
+}
+.log:focus-visible {
+  outline-offset: calc(-1 * var(--ring-width)); /* inside: the bar would clip a ring around it */
+}
+.log-empty {
+  padding: var(--gap-xs) 0 var(--gap-xs) 21px; /* in line with the entries' text */
+}
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+.log-item {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  column-gap: 3px;
+  overflow-wrap: anywhere;
+}
+.log-mark {
+  font-weight: var(--fw-bold);
+  text-align: center;
+  color: var(--text-muted);
+}
+.log-item[data-kind="action"][data-result="ok"] .log-mark {
+  color: var(--ok);
+}
+.log-item[data-result="failed"] .log-mark,
+.log-item[data-kind="error"] .log-mark {
+  color: var(--danger);
+}
+.log-item[data-kind="error"] .log-body {
+  color: var(--danger);
+}
+.log-item[data-kind="prompt"] .log-body {
+  font-weight: var(--fw-semibold);
+}
+.log-item[data-kind="text"] .log-body {
+  white-space: pre-wrap;
+}
+.log-item[data-kind="observed"],
+.log-item[data-kind="state"] {
+  color: var(--text-muted);
+}
+.log-sub {
+  grid-column: 2;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--text-muted);
+}
+
+/* ---- confirmation card */
+.card {
+  padding: var(--gap-lg);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.card h2 {
+  font-weight: var(--fw-bold);
+  margin-bottom: var(--gap-xs);
+}
+.card .field-label {
+  margin-top: var(--gap-md);
+  margin-bottom: 2px;
+}
+.confirm-summary {
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  font-weight: var(--fw-semibold);
+}
+.confirm-summary,
+.confirm-text {
+  max-height: 96px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+/* What the AI says about itself: the site's call-out, a thick Black leading edge. */
+.claim {
+  margin-top: var(--gap-md);
+  padding: 0 var(--gap-md) 10px;
+  border-left: 4px solid var(--black);
+  background: var(--bg);
+}
+.claim .field-label {
+  padding-top: 10px;
+  margin-top: 0;
+}
+.claim-note {
+  margin-top: var(--gap-xs);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--text-muted);
+}
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-sm);
+  margin-top: var(--gap-lg);
+}
+.card-actions .muted {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+.card-actions .muted:first-child {
+  margin-right: auto;
+}
+.card-actions .btn {
+  min-width: 88px;
+}
+/* The card takes focus by script; always show where it is, even after a mouse click. */
+.card .btn:focus {
+  outline: var(--ring-width) solid var(--focus);
+  outline-offset: var(--ring-offset);
+}
+
+/* ---- no motion: still marks say the same things */
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .grip,
+  .chevron,
+  .hint-open {
+    transition: none;
+  }
+  #mic[aria-pressed="true"]::before,
+  #mic[aria-pressed="true"]::after,
+  #mic[aria-pressed="true"] svg,
+  .shell[data-state="listening"] .dot {
+    animation: none;
+  }
+  /* A still ring says "recording" without movement. */
+  #mic[aria-pressed="true"] {
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .shell[data-state="listening"] .bar::after {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* ---- plain-browser preview only (pnpm dev without the Rust shell) */
+html.dev-browser {
+  background: var(--dev-backdrop);
+}
+html.dev-browser body.bar-page {
+  width: 720px;
+  margin: 60px auto;
+}

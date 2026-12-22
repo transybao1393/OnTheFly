@@ -1,0 +1,43 @@
+#!/bin/sh
+# Build OnTheFly.app on this Mac. macOS builds are made locally, never on CI.
+#
+#   scripts/build-mac.sh            build, signed if a signing identity is set
+#   scripts/build-mac.sh --open     ... then quit the running copy and open it
+#   scripts/build-mac.sh --install  ... then copy it into /Applications and open it
+#
+# Signing: set APPLE_SIGNING_IDENTITY to a certificate name or SHA-1 from
+#   security find-identity -v -p codesigning
+# With a real certificate, the privacy permissions you grant (Screen
+# Recording, Accessibility, Microphone) survive rebuilds. Without one the app
+# is signed ad hoc and macOS asks again after every rebuild.
+set -eu
+cd "$(dirname "$0")/.."
+
+: "${APPLE_SIGNING_IDENTITY:=-}"
+export APPLE_SIGNING_IDENTITY
+if [ "$APPLE_SIGNING_IDENTITY" = "-" ]; then
+  echo "No APPLE_SIGNING_IDENTITY set: signing ad hoc (permissions reset on each rebuild)."
+fi
+
+pnpm install --frozen-lockfile
+pnpm tauri build --bundles app
+
+APP="target/release/bundle/macos/OnTheFly.app"
+codesign --verify --deep --strict "$APP"
+echo "Built $PWD/$APP"
+
+case "${1:-}" in
+  --open)
+    pkill -f "OnTheFly.app/Contents/MacOS" 2>/dev/null || true
+    sleep 1
+    open "$APP"
+    ;;
+  --install)
+    # Into /Applications, where System Settings' permission lists look.
+    pkill -f "OnTheFly.app/Contents/MacOS" 2>/dev/null || true
+    sleep 1
+    ditto "$APP" /Applications/OnTheFly.app
+    open /Applications/OnTheFly.app
+    echo "Installed and opened /Applications/OnTheFly.app"
+    ;;
+esac

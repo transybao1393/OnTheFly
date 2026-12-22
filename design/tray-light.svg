@@ -1,0 +1,5 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Menu bar mark for a light menu bar: the ring in the bar's text colour, the dot in BeluMind Red. -->
+  <path d="M59 21A30 30 0 1 0 79 41" fill="none" stroke="#0A0A0A" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="73" cy="27" r="11" fill="#C1121F"/>
+</svg>

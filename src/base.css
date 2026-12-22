@@ -1,0 +1,548 @@
+/* Shared by every window: the BeluMind tokens, type, buttons, focus.
+   Every colour in the UI is one of the custom properties in the two token
+   blocks below; the other stylesheets use only these. */
+
+/* Inter Tight and Geist Mono, SIL Open Font License 1.1 (see src/fonts/OFL-*.txt).
+   Variable weight, split so the Vietnamese file is only fetched when needed. */
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-tight-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-tight-vietnamese-wght-normal.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-vietnamese-wght-normal.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-mono-vietnamese-wght-normal.woff2") format("woff2");
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+/* TOKENS-BEGIN */
+:root {
+  color-scheme: light;
+
+  /* The palette, exactly as on belumind.com (its "sota-*" colours). */
+  --paper: #f5f2ec; /* sota-bg: the page */
+  --black: #0a0a0a;
+  --charcoal: #1a1a1a;
+  --red: #c1121f;
+  --gray: #6b7280;
+  --light-gray: #e5e7eb;
+  --white: #ffffff;
+  /* The site's two greens for "available": the dot and the words beside it. */
+  --green-dot: #16a34a;
+  --green-text: #15803d;
+  /* The site's opacities of the palette. */
+  --red-10: rgba(193, 18, 31, 0.1); /* behind red icons, chips and errors */
+  --red-90: rgba(193, 18, 31, 0.9); /* a red button under the pointer */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+
+  /* Roles. */
+  --bg: var(--paper); /* the page; tiles inside a white card */
+  --surface: var(--white); /* cards, the bar, the sidebar, fields, tiles on the page */
+  --hover-on-surface: var(--paper);
+  --hover-on-bg: var(--light-gray);
+  --text: var(--black);
+  --text-muted: var(--gray);
+  --icon: var(--gray);
+  --border: var(--light-gray);
+  --border-hover: var(--gray);
+  --primary: var(--red);
+  --primary-hover: var(--red-90);
+  --primary-text: var(--white);
+  --accent: var(--red);
+  --accent-text: var(--white);
+  --accent-ink: var(--red);
+  --accent-soft: var(--red-10);
+  --ok: var(--green-text);
+  --ok-dot: var(--green-dot);
+  --danger: var(--red);
+  --focus: var(--red);
+
+  /* The ghost pointer sits on whatever is on screen: Red, with a white halo
+     and a dark hairline so it reads on any desktop. */
+  --ghost: var(--red);
+  --ghost-soft: var(--red-10);
+  --ghost-text: var(--white);
+  --halo: var(--white);
+  --edge: rgba(10, 10, 10, 0.55); /* Black at 55% */
+
+  --dev-backdrop: var(--gray); /* plain-browser preview only */
+
+  /* Corners: the site's rounded / -md / -lg / -xl / -full. */
+  --radius-sm: 4px; /* chips, bars */
+  --radius-md: 6px; /* buttons */
+  --radius: 8px; /* fields, tiles, icon tiles */
+  --radius-lg: 12px; /* cards and the bar */
+  --radius-lg-inner: 11px; /* a corner just inside the 1px edge of the bar */
+  --radius-round: 9999px; /* dots */
+
+  /* Type: the site's scale. These windows are small, so every role sits one
+     step below where the site has it (its 16px body is 14px here), and
+     nothing goes below the site's smallest size. */
+  --fs-xs: 12px;
+  --lh-xs: 16px;
+  --fs-sm: 14px;
+  --lh-sm: 20px;
+  --fs-base: 16px;
+  --lh-base: 24px;
+  --fs-lg: 18px;
+  --lh-lg: 28px;
+  --fs-xl: 20px;
+  --lh-xl: 28px;
+  --fw-regular: 400;
+  --fw-medium: 500; /* links, quiet buttons */
+  --fw-semibold: 600; /* buttons, labels, small headings */
+  --fw-bold: 700; /* headings */
+  --lh-relaxed: 1.625; /* paragraphs */
+  --tracking: 0.1em; /* eyebrow labels */
+
+  /* Controls. The site's buttons are 2px-bordered; its paddings are scaled to these sizes. */
+  --control-h: 36px; /* buttons, fields, icon buttons */
+  --control-h-sm: 28px; /* compact buttons */
+  --border-w: 2px; /* buttons and fields */
+  --icon-size: 18px;
+  --disabled: 0.5;
+  --ring-width: 2px;
+  --ring-offset: 2px;
+  --ease: 200ms cubic-bezier(0.4, 0, 0.2, 1); /* the site's duration-200 */
+
+  /* Spacing: the site's 4px grid. */
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --gap-md: 12px;
+  --gap-lg: 16px;
+  --gap-xl: 24px;
+  --box-pad: 10px 12px; /* inside a tile */
+  --box-inset: 12px; /* tiles inside the bar, from its edge */
+
+  /* The bundled fonts have no Japanese glyphs: those come from the system's
+     Japanese font (Hiragino on macOS, Yu Gothic UI or Meiryo on Windows). */
+  --font: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  --heading: "Geist", "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", monospace;
+}
+
+/* One theme: the light Paper look of belumind.com, whatever the system is set to. */
+/* TOKENS-END */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Japanese has no spaces: break lines between phrases where the engine can
+   (Chromium / WebView2; ignored elsewhere), and never before 。、 or ー. */
+:lang(ja) {
+  line-break: strict;
+  word-break: auto-phrase;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-sm);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+  accent-color: var(--accent); /* a chosen radio or box is Red, like a chosen option on the site */
+}
+
+/* Where the engine can, wrap so a line never ends in one stranded word (ignored elsewhere). */
+p,
+li,
+dd,
+.note,
+.row-meta {
+  text-wrap: pretty;
+}
+
+/* Author `display` rules must not defeat the hidden attribute. */
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+
+/* Headings in Geist: bold for a title, semibold for a small heading. */
+h1,
+h2,
+h3,
+legend,
+summary {
+  font-family: var(--heading);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+}
+h1 {
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-xl);
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* Form controls take the page's font; none falls back to the browser's own. */
+button,
+input,
+select,
+textarea,
+optgroup,
+option {
+  font: inherit;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* ---- focus: the site's 2px outline at 2px, made visible in Red for the keyboard */
+:focus {
+  outline: var(--ring-width) solid var(--focus);
+  outline-offset: var(--ring-offset);
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+:focus-visible {
+  outline: var(--ring-width) solid var(--focus);
+  outline-offset: var(--ring-offset);
+}
+
+/* ---- buttons
+   .btn is the site's secondary button, .btn-primary its red one, .btn-quiet
+   its text link. .btn-small is the compact size. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-sm);
+  height: var(--control-h);
+  padding: 0 var(--gap-lg);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface); /* the site's has no fill; on Paper its pale edge alone would not show the button */
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  transition: all var(--ease);
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--border-hover);
+}
+.btn:disabled,
+.icon-btn:disabled,
+.input:disabled,
+.select:disabled {
+  opacity: var(--disabled);
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--primary-text);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: transparent;
+}
+.btn-small {
+  height: var(--control-h-sm);
+  padding: 0 10px;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: var(--fw-medium);
+  transition: color var(--ease);
+}
+.btn-quiet:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--text);
+}
+/* Something is removed: Red shows under the pointer, as on the site's links. */
+.btn-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Icon-only buttons: the site's square icon tile. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--icon);
+  transition: all var(--ease);
+}
+.icon-btn:hover:not(:disabled) {
+  background: var(--hover-on-surface);
+  color: var(--text);
+}
+.box .icon-btn:hover:not(:disabled) {
+  background: var(--hover-on-bg);
+}
+.icon-btn-small {
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  border-radius: var(--radius-md);
+}
+/* Line icons: one stroke, drawn on a 24-unit grid at --icon-size. */
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A 14px icon is drawn with a heavier stroke so its line is as thick on screen as an 18px one. */
+.icon[width="14"] {
+  stroke-width: 2.3;
+}
+
+/* ---- text fields: the site's field. Focus is the Red edge, with no ring. */
+.input,
+.select {
+  height: var(--control-h);
+  padding: 0 var(--gap-md);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  transition: all var(--ease);
+}
+.input:focus,
+.input:focus-visible,
+.select:focus,
+.select:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+}
+.input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* ---- eyebrow label: mono, small capitals, spaced */
+.field-label {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--fw-regular);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking);
+  color: var(--text-muted);
+}
+
+code,
+kbd,
+.mono {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+}
+
+/* ---- chips */
+.chip,
+.badge {
+  display: inline-block;
+  padding: var(--gap-xs) var(--gap-sm);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--fw-regular);
+  white-space: nowrap;
+}
+.badge {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+/* ---- tiles: a notice in settings, a hint or a setup line in the bar */
+.box {
+  padding: var(--box-pad);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+/* Fine: the site's green dot, then the words. */
+.notice[data-tone="ok"]::before,
+.setup[data-tone="ok"] .setup-text::before,
+.row-state[data-tone="ok"]::before,
+.row-state[data-tone="warn"]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--gap-sm);
+  border-radius: var(--radius-round);
+  background: var(--ok-dot);
+  vertical-align: 2px;
+}
+.row-state[data-tone="warn"]::before {
+  background: var(--gray);
+}
+/* Take care: the site's call-out, a white block with a thick Black leading edge. */
+.box[data-tone="warn"] {
+  border: 0;
+  border-left: 4px solid var(--black);
+  border-radius: 0;
+  box-shadow: var(--shadow-sm);
+}
+/* Wrong: the site's red tint with Red words, and a mark (below). */
+.box[data-tone="error"] {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--danger);
+}
+
+/* ---- progress: a flat track with a red fill */
+progress {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  height: 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--border);
+  color: var(--accent);
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  background: var(--border);
+}
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+/* ---- errors: a mark as well as the colour, since the brand accent is also red */
+.notice[data-tone="error"]::before,
+.setup[data-tone="error"] .setup-text::before,
+.error-text:not(:empty)::before,
+.save-state[data-error]::before,
+.row-state[data-tone="error"]::before {
+  content: "!";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  border-radius: var(--radius-round);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-family: var(--font);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  text-align: center;
+}
+
+/* ---- no motion: states change at once */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn-quiet,
+  .icon-btn,
+  .input,
+  .select,
+  a {
+    transition: none;
+  }
+}

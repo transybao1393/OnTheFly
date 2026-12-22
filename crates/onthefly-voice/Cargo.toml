@@ -1,0 +1,31 @@
+[package]
+name = "onthefly-voice"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+onthefly-types.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+# whisper.cpp bindings. GPU back ends are enabled per target below.
+whisper-rs = { version = "0.16", default-features = false }
+# Microphone capture (CoreAudio on macOS, WASAPI on Windows).
+cpal = { version = "0.18", default-features = false }
+# Model downloads: rustls with the ring provider, no HTTP/2, no charset or
+# proxy extras. Bodies are read chunk by chunk, so `stream` is not needed.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = { version = "0.11", default-features = false }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+whisper-rs = { version = "0.16", default-features = false, features = ["metal"] }
+# Only for the AVFoundation microphone-authorisation query and request.
+objc2 = "0.6"
+block2 = "0.6"
+
+[dev-dependencies]
+tempfile = "3"
+serde_json.workspace = true

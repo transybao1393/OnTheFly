@@ -1,0 +1,19 @@
+[package]
+name = "onthefly-control"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Platform-independent safety layer for OnTheFly: the only implementation of Desktop"
+
+[dependencies]
+onthefly-types.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+# Labels arrive from the OS in either composed or decomposed form; Vietnamese
+# vocabulary only matches reliably after normalising both sides.
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

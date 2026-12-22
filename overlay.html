@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OnTheFly</title>
+    <link rel="stylesheet" href="/src/overlay.css" />
+    <script type="module" src="/src/overlay.ts"></script>
+  </head>
+
+  <!-- Decorative only: one ghost pointer, nothing to read, nothing to click. -->
+  <body>
+    <div id="ghost" class="ghost" aria-hidden="true">
+      <span class="ring"></span>
+      <svg class="scroll" viewBox="0 0 16 28" width="16" height="28" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="halo" d="M3 9l5-5 5 5M3 19l5 5 5-5" />
+        <path class="ink" d="M3 9l5-5 5 5M3 19l5 5 5-5" />
+      </svg>
+      <svg class="arrow" viewBox="0 0 24 24" width="28" height="28" stroke-linejoin="round">
+        <path class="halo" d="M3 2v17l4.5-4 3 6.5 3-1.5-3-6H17z" />
+        <path class="ink" d="M3 2v17l4.5-4 3 6.5 3-1.5-3-6H17z" />
+      </svg>
+      <span class="tag">OnTheFly</span>
+    </div>
+  </body>
+</html>

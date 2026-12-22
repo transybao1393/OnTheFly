@@ -1,0 +1,42 @@
+name: Windows check
+
+# Windows only. macOS is built and tested on a Mac (scripts/build-mac.sh), so
+# no macOS runner is ever used here.
+#
+# Runs only when started by hand (Actions tab > Windows check > Run workflow).
+# It never starts by itself on a push or pull request.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Cost guard: GitHub Actions is free only for public repositories on
+    # standard runners. While this repository is private the job is skipped,
+    # and a skipped job uses no minutes. Keep the runners below on the standard
+    # "-latest" labels: larger runners are billed even for public repositories.
+    # This workflow deliberately stores nothing (no build cache, no artifacts),
+    # so it cannot use billable storage either.
+    if: ${{ !github.event.repository.private }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: cargo test --workspace
+      - run: cargo clippy --workspace -- -D warnings

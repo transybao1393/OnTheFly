@@ -1,0 +1,32 @@
+[package]
+name = "onthefly-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tool layer, local MCP server and model providers for OnTheFly"
+
+[dependencies]
+onthefly-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+async-trait.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+# CancellationToken only.
+tokio-util = { version = "0.7", default-features = false }
+# Local MCP server: plain HTTP/1.1 on loopback, nothing else.
+hyper = { version = "1", default-features = false, features = ["http1", "server"] }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"
+# Constant-time bearer token comparison.
+subtle = { version = "2", default-features = false }
+# Messages API client: rustls with the ring provider (same as onthefly-voice,
+# so the workspace builds one TLS stack), HTTP/1.1 only, no JSON/charset/proxy
+# extras. Bodies are read chunk by chunk, so `stream` is not needed.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# Private (0600) MCP config file handed to the Claude Code CLI.
+tempfile = "3"

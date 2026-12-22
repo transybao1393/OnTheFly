@@ -1,0 +1,475 @@
+/* The settings window: the site's white navigation beside a Paper page.
+
+   Everything in a section shares one left edge and one right edge: notices,
+   code boxes, form rows and lists all run the full width of the section,
+   which stops at 640px in a wide window. Groups are divided by a hairline,
+   as the site's sections are. */
+
+html,
+body.settings-page {
+  height: 100%;
+}
+
+body.settings-page {
+  display: flex;
+  background: var(--bg);
+}
+
+/* ---- sidebar: the site's navigation, turned on its side */
+.sidebar {
+  flex: none;
+  width: 168px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--gap-lg) var(--gap-sm) var(--gap-md);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.sidebar ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar a {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-h);
+  padding: var(--gap-xs) var(--gap-md);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  transition: color var(--ease), background-color var(--ease);
+}
+.sidebar a:hover {
+  color: var(--text);
+}
+/* The current section: Black words on a Paper tile. */
+.sidebar a[aria-current="page"] {
+  background: var(--bg);
+  color: var(--text);
+}
+.sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+.sidebar-foot .field-label,
+.save-state {
+  padding: 0 var(--gap-md); /* in line with the section names above */
+}
+.sidebar-foot .select {
+  width: 100%;
+}
+.save-state {
+  min-height: var(--lh-xs);
+  overflow-wrap: anywhere;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--text-muted);
+}
+.save-state[data-error] {
+  color: var(--danger);
+}
+
+/* ---- content */
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--gap-lg) var(--gap-xl) var(--gap-xl);
+}
+.content:focus {
+  outline: none;
+}
+.content > section {
+  max-width: 640px;
+}
+h2,
+legend {
+  margin-bottom: var(--gap-sm);
+}
+.intro {
+  margin-top: var(--gap-xs);
+  color: var(--text-muted);
+  line-height: var(--lh-relaxed);
+}
+
+.group {
+  margin-top: var(--gap-lg);
+  padding-top: var(--gap-lg);
+  border-top: 1px solid var(--border);
+}
+.field {
+  margin-top: var(--gap-lg);
+}
+.field:first-child {
+  margin-top: 0;
+}
+/* The site's form label. */
+.label {
+  display: block;
+  font-weight: var(--fw-semibold);
+  margin-bottom: 6px;
+}
+.note {
+  display: block;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--text-muted);
+}
+.field > .note {
+  margin-top: 6px;
+}
+.label + .note {
+  margin-top: -2px;
+}
+/* A note that closes a group or a list, not one tied to a single control. */
+.note.closing {
+  margin-top: var(--gap-md);
+}
+.note.strong {
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+
+.notice {
+  margin-top: var(--gap-sm);
+}
+
+/* ---- radio and checkbox choices: a semibold title over a gray line, as in the site's options */
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-sm);
+  padding: 6px 0;
+}
+.choice input {
+  width: 14px;
+  height: 14px;
+  margin: 3px 0 0;
+  flex: none;
+}
+.choice-title {
+  display: block;
+  font-weight: var(--fw-semibold);
+}
+.choice .note {
+  margin-top: 2px;
+}
+
+/* ---- rows: voice models, blocked apps, permissions */
+.rows {
+  margin-top: var(--gap-sm);
+}
+.rows > li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap; /* a busy row in a narrow window puts its state and buttons on a second line */
+  gap: var(--gap-sm);
+  min-height: 52px;
+  padding: var(--gap-sm) 0;
+  border-top: 1px solid var(--border);
+}
+.rows > li:first-child {
+  border-top: 0;
+}
+.row-main {
+  flex: 1 1 150px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--gap-sm);
+  font-weight: var(--fw-semibold);
+}
+.row-meta {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--text-muted);
+}
+.row-side {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+/* The site's small status words: semibold, with a dot before them. */
+.row-state {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+}
+.row-state[data-tone="ok"] {
+  color: var(--ok);
+}
+.row-state[data-tone="error"] {
+  color: var(--danger);
+}
+/* A full-size target around the small radio; the radio stays on the shared left edge. */
+.row-pick {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  margin-right: -6px;
+}
+.row-pick input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.rows progress {
+  width: 110px;
+}
+
+/* ---- inline form rows */
+.copy-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  margin-top: var(--gap-sm);
+}
+.label + .copy-row {
+  margin-top: 0;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.wide {
+  width: 100%;
+  max-width: 320px;
+}
+/* A few lines of free text: the same field, taller. */
+.textarea {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  min-height: 76px;
+  padding: var(--gap-sm) var(--gap-md);
+  line-height: var(--lh-sm);
+  resize: vertical;
+}
+.code-box {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  line-height: var(--lh-sm);
+  color: var(--charcoal);
+  /* A command is shown whole: it wraps instead of hiding its end behind a
+     scroll bar, and breaks anywhere since it has few spaces. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+  cursor: text;
+}
+/* The command block: the button sits at the box's top edge. */
+.copy-row.copy-code {
+  align-items: flex-start;
+}
+
+/* ---- hotkey field: a white tile with the keys in mono */
+.hotkey {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  flex-wrap: wrap;
+}
+.hotkey-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 148px;
+  height: var(--control-h);
+  padding: 0 var(--gap-md);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  transition: border-color var(--ease);
+}
+/* Waiting for keys: the Red edge of a field that has focus. */
+.hotkey[data-recording] .hotkey-value {
+  border-color: var(--focus);
+}
+.hotkey-msg {
+  flex-basis: 100%;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--text-muted);
+}
+.hotkey-msg:empty {
+  display: none;
+}
+
+/* ---- misc */
+.bullets {
+  list-style: disc;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--gap-sm) var(--gap-lg);
+  align-items: center;
+}
+.facts dt {
+  color: var(--text-muted);
+}
+.facts dd {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  flex-wrap: wrap;
+  min-height: var(--control-h-sm);
+  overflow-wrap: anywhere;
+}
+
+/* A legend normally sits on top of its fieldset's border; float it so the
+   divider line stays above the heading like the other groups. */
+fieldset.group > legend {
+  float: left;
+  width: 100%;
+}
+fieldset.group > legend + * {
+  clear: both;
+}
+
+/* ---- shortcuts editor */
+.shortcut-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-md) var(--gap-lg);
+  align-items: flex-start;
+}
+.shortcut-fields .field {
+  margin-top: 0;
+}
+.shortcut-fields .input {
+  width: 200px;
+}
+.error-text {
+  color: var(--danger);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.table th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--fw-regular);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking);
+  color: var(--text-muted);
+  padding: 0 8px 8px 0;
+}
+.table td {
+  padding: 8px 8px 8px 0;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.table td:nth-child(2) {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+}
+.table th:nth-child(1) {
+  width: 26%;
+}
+.table th:nth-child(2) {
+  width: 24%;
+}
+.table th:last-child,
+.table td:last-child {
+  width: 96px;
+  padding-right: 0;
+  text-align: right;
+}
+
+/* ---- voice: language first, model list behind a disclosure */
+.rec-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px var(--gap-sm);
+  margin-top: var(--gap-sm);
+  min-height: var(--control-h-sm);
+}
+.rec-text {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.rec-progress {
+  width: 100%;
+  margin-top: var(--gap-sm);
+}
+/* The disclosure's own chevron, drawn like the one in the bar. */
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: var(--control-h-sm);
+  border-radius: var(--radius-md);
+  cursor: default;
+  list-style: none;
+}
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 0 1px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  border-radius: 1px;
+  transform: rotate(-45deg);
+}
+.disclosure[open] > summary::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+.disclosure[open] > summary {
+  margin-bottom: var(--gap-xs);
+}
+
+/* The site's text link: Black, medium; Red and underlined under the pointer. */
+a:not([data-section]) {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  text-underline-offset: 4px;
+  transition: color var(--ease);
+}
+a:not([data-section]):hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar a,
+  .hotkey-value {
+    transition: none;
+  }
+}
