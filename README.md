@@ -6,15 +6,14 @@
 
 <p align="center">
   Let an AI model use your computer for you, by voice or text.<br>
-  Open source. Built with Tauri 2 and Rust for macOS and Windows.
+  Open source, and tiny: the whole app is a 4.9 MB download.
 </p>
 
 <p align="center">
   <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/release-v0.1.0-C1121F" alt="Release v0.1.0"></a>
+  <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/download-4.9%20MB-success" alt="Download size: 4.9 MB"></a>
   <a href="#licence"><img src="https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-blue" alt="License: MIT or Apache-2.0"></a>
   <img src="https://img.shields.io/badge/macOS-12.3%2B%20%C2%B7%20Apple%20Silicon-black?logo=apple" alt="macOS 12.3 or later, Apple Silicon">
-  <img src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" alt="Tauri 2">
-  <img src="https://img.shields.io/badge/Rust-2024%20edition-B7410E?logo=rust&logoColor=white" alt="Rust, 2024 edition">
   <img src="https://img.shields.io/badge/notarised-by%20Apple-success" alt="Notarised by Apple">
   <img src="https://img.shields.io/badge/interface-EN%20%C2%B7%20VI%20%C2%B7%20JA-informational" alt="Interface in English, Vietnamese and Japanese">
 </p>
