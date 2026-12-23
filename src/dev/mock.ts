@@ -214,7 +214,7 @@ export function install(label: "bar" | "settings" | "overlay"): void {
   }
 
   const handlers: Record<string, (a: Record<string, unknown>) => unknown> = {
-    app_info: () => ({ version: "0.1.0-dev", platform, lang: resolveLang() }),
+    app_info: () => ({ version: "0.8.0-dev", platform, lang: resolveLang() }),
     get_settings: () => structuredClone(settings),
     save_settings: (a) => {
       settings = structuredClone(a.settings as Settings);

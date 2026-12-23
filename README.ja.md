@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9-v0.1.0-C1121F" alt="リリース v0.1.0"></a>
+  <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9-v0.8.0-C1121F" alt="リリース v0.8.0"></a>
   <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-4.9%20MB-success" alt="ダウンロードサイズ: 4.9 MB"></a>
   <a href="#ライセンス"><img src="https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-MIT-blue" alt="ライセンス: MIT"></a>
   <img src="https://img.shields.io/badge/macOS-12.3%2B%20%C2%B7%20Apple%20%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3-black?logo=apple" alt="macOS 12.3 以降、Apple シリコン">
@@ -50,7 +50,7 @@
 
 ## ダウンロード
 
-**macOS（Apple シリコン）:** [Releases ページ](https://github.com/transybao1393/OnTheFly/releases)から `OnTheFly_0.1.0_arm64.dmg` を入手し、開いて OnTheFly を「アプリケーション」にドラッグします。アプリは署名され、Apple の公証を受けています。macOS 12.3 以降が必要です（スクリーンショットは 14 以降）。
+**macOS（Apple シリコン）:** [Releases ページ](https://github.com/transybao1393/OnTheFly/releases)から `OnTheFly_0.8.0_arm64.dmg` を入手し、開いて OnTheFly を「アプリケーション」にドラッグします。アプリは署名され、Apple の公証を受けています。macOS 12.3 以降が必要です（スクリーンショットは 14 以降）。
 
 **Windows:** ダウンロードはまだありません。ソースからビルドしてください。
 

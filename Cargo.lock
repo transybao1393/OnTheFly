@@ -2589,7 +2589,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "onthefly"
-version = "0.1.0"
+version = "0.8.0"
 dependencies = [
  "async-trait",
  "getrandom 0.3.4",
@@ -2615,7 +2615,7 @@ dependencies = [
 
 [[package]]
 name = "onthefly-agent"
-version = "0.1.0"
+version = "0.8.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2638,7 +2638,7 @@ dependencies = [
 
 [[package]]
 name = "onthefly-control"
-version = "0.1.0"
+version = "0.8.0"
 dependencies = [
  "async-trait",
  "onthefly-types",
@@ -2650,7 +2650,7 @@ dependencies = [
 
 [[package]]
 name = "onthefly-macos"
-version = "0.1.0"
+version = "0.8.0"
 dependencies = [
  "async-trait",
  "block2",
@@ -2661,7 +2661,7 @@ dependencies = [
 
 [[package]]
 name = "onthefly-types"
-version = "0.1.0"
+version = "0.8.0"
 dependencies = [
  "async-trait",
  "serde",
@@ -2671,7 +2671,7 @@ dependencies = [
 
 [[package]]
 name = "onthefly-voice"
-version = "0.1.0"
+version = "0.8.0"
 dependencies = [
  "block2",
  "cpal",
@@ -2691,7 +2691,7 @@ dependencies = [
 
 [[package]]
 name = "onthefly-windows"
-version = "0.1.0"
+version = "0.8.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",

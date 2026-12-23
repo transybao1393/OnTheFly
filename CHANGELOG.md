@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.8.0
+
+Faster requests, and OnTheFly now knows where it is.
+
+**New**
+
+- Knows what each site and app is for. A built-in map of 60 kinds of site and application (video platform, marketplace, bank, email and more) with their pages, what each page offers, what comes next, what asks you first and what to be careful about. About 700 sites and 500 applications are mapped to a kind. The model gets these notes with every look and at the start of every request, so it can plan the whole path at once.
+- Learns new places. A site or app that is not in the map is noted once, as a kind from OnTheFly's own list, and kept on your computer. The list is under Shortcuts in settings, with a button to forget it all.
+- Reads the page. In Chrome, other Chromium browsers and Electron apps, OnTheFly asks for the page's own buttons, links and fields, so the model acts on named controls instead of guessing from a picture.
+- Several steps at once. The model can send a whole plan in one call: open a page, wait for a control, click, type, and handle things that may or may not appear. A request can end with the last step, without another round trip.
+- Choose the model that Claude Code uses, in settings.
+
+**Safety**
+
+- A no is final. When you decline an action, or do not answer within a minute, the request ends there.
+- Typing card details on a site that is not for paying asks first.
+- A short search on a well-known search site opens without asking. Other links that carry data still ask.
+- The notes about sites never remove a question. What the model may record about a place is a form checked against OnTheFly's own lists, and only about the place in front.
+
+**Changed**
+
+- Licence: MIT only (was MIT or Apache-2.0).
+
+**Downloads**
+
+- macOS, Apple Silicon: `OnTheFly_0.8.0_arm64.dmg`, signed with a Developer ID and notarised by Apple. macOS 12.3 or later; screenshots need macOS 14 or later.
+- Windows: no download yet. The Windows backend has never been run, and this version's changes have not been compiled for Windows.
+
+**Known limits**
+
+- Tested by its author on one Mac only.
+- Reading a page's address works on macOS only. On Windows only applications are recognised, not sites.
+- The kinds of site in the settings list are shown in English.
+- The OpenAI-compatible connection has been tested against a simulated server only.
+- Each request starts fresh: the model does not remember earlier requests.
+
 ## 0.1.0 (first release)
 
 The first public build.

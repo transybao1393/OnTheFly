@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/release-v0.1.0-C1121F" alt="Release v0.1.0"></a>
+  <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/release-v0.8.0-C1121F" alt="Release v0.8.0"></a>
   <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/download-4.9%20MB-success" alt="Download size: 4.9 MB"></a>
   <a href="#licence"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/macOS-12.3%2B%20%C2%B7%20Apple%20Silicon-black?logo=apple" alt="macOS 12.3 or later, Apple Silicon">
@@ -50,7 +50,7 @@ These clips show the real interface. The requests in them are simulated, so noth
 
 ## Download
 
-**macOS (Apple Silicon):** get `OnTheFly_0.1.0_arm64.dmg` from the [Releases page](https://github.com/transybao1393/OnTheFly/releases), open it and drag OnTheFly into Applications. The app is signed and notarised by Apple. Needs macOS 12.3 or later (14 or later for screenshots).
+**macOS (Apple Silicon):** get `OnTheFly_0.8.0_arm64.dmg` from the [Releases page](https://github.com/transybao1393/OnTheFly/releases), open it and drag OnTheFly into Applications. The app is signed and notarised by Apple. Needs macOS 12.3 or later (14 or later for screenshots).
 
 **Windows:** no download yet; build from source.
 

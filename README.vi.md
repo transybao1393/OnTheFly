@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/ph%C3%A1t%20h%C3%A0nh-v0.1.0-C1121F" alt="phát hành v0.1.0"></a>
+  <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/ph%C3%A1t%20h%C3%A0nh-v0.8.0-C1121F" alt="phát hành v0.8.0"></a>
   <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/t%E1%BA%A3i%20v%E1%BB%81-4.9%20MB-success" alt="Dung lượng tải về: 4,9 MB"></a>
   <a href="#giấy-phép"><img src="https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-blue" alt="Giấy phép: MIT"></a>
   <img src="https://img.shields.io/badge/macOS-12.3%2B%20%C2%B7%20Apple%20Silicon-black?logo=apple" alt="macOS 12.3 trở lên, Apple Silicon">
@@ -50,7 +50,7 @@ Các đoạn dưới đây quay giao diện thật. Yêu cầu trong đó là m�
 
 ## Tải về
 
-**macOS (Apple Silicon):** tải `OnTheFly_0.1.0_arm64.dmg` ở [trang Releases](https://github.com/transybao1393/OnTheFly/releases), mở ra rồi kéo OnTheFly vào Applications. Ứng dụng đã được ký và Apple công chứng (notarize). Cần macOS 12.3 trở lên (14 trở lên để chụp màn hình).
+**macOS (Apple Silicon):** tải `OnTheFly_0.8.0_arm64.dmg` ở [trang Releases](https://github.com/transybao1393/OnTheFly/releases), mở ra rồi kéo OnTheFly vào Applications. Ứng dụng đã được ký và Apple công chứng (notarize). Cần macOS 12.3 trở lên (14 trở lên để chụp màn hình).
 
 **Windows:** chưa có bản tải; hãy dựng từ mã nguồn.
 
