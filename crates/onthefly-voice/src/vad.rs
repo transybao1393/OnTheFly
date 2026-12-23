@@ -136,8 +136,8 @@ impl Model {
             }
             let name = String::from_utf8_lossy(r.take(usize::try_from(name_len).map_err(|_| "bad tensor name")?)?).into_owned();
             let values = match kind {
-                0 => r.take(count.saturating_mul(4))?.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect(),
-                1 => r.take(count.saturating_mul(2))?.chunks_exact(2).map(|b| half_to_f32(u16::from_le_bytes([b[0], b[1]]))).collect(),
+                0 => r.take(count.saturating_mul(4))?.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect(),
+                1 => r.take(count.saturating_mul(2))?.as_chunks::<2>().0.iter().map(|b| half_to_f32(u16::from_le_bytes(*b))).collect(),
                 other => return Err(format!("unsupported tensor type {other} in the speech-detector model")),
             };
             tensors.insert(name, values);
@@ -178,9 +178,9 @@ impl Model {
 #[inline]
 fn dot(a: &[f32], b: &[f32]) -> f32 {
     let mut lanes = [0.0f32; 8];
-    let (a8, b8) = (a.chunks_exact(8), b.chunks_exact(8));
-    let mut rest: f32 = a8.remainder().iter().zip(b8.remainder()).map(|(x, y)| x * y).sum();
-    for (x, y) in a8.zip(b8) {
+    let ((a8, a_rest), (b8, b_rest)) = (a.as_chunks::<8>(), b.as_chunks::<8>());
+    let mut rest: f32 = a_rest.iter().zip(b_rest).map(|(x, y)| x * y).sum();
+    for (x, y) in a8.iter().zip(b8) {
         for i in 0..8 {
             lanes[i] += x[i] * y[i];
         }

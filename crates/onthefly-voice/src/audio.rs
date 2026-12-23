@@ -175,7 +175,7 @@ pub fn has_speech(samples: &[f32]) -> bool {
     let mean = samples.iter().map(|s| *s as f64).sum::<f64>() / samples.len() as f64;
     let mean = mean as f32;
     let mut loud = 0usize;
-    for frame in samples.chunks_exact(GATE_FRAME) {
+    for frame in samples.as_chunks::<GATE_FRAME>().0 {
         let energy: f32 = frame.iter().map(|s| (s - mean) * (s - mean)).sum::<f32>() / GATE_FRAME as f32;
         if energy.sqrt() >= GATE_RMS {
             loud += 1;

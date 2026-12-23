@@ -38,7 +38,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: cargo test --workspace
-      - run: cargo clippy --workspace -- -D warnings
+      # --keep-going: report every crate's findings in one run.
+      - run: cargo clippy --workspace --keep-going -- -D warnings
 
   installer:
     # The Windows installer, kept as a run artifact for 7 days. Same cost
