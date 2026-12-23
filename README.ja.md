@@ -52,7 +52,7 @@
 
 **macOS（Apple シリコン）:** [Releases ページ](https://github.com/transybao1393/OnTheFly/releases)から `OnTheFly_0.8.0_arm64.dmg` を入手し、開いて OnTheFly を「アプリケーション」にドラッグします。アプリは署名され、Apple の公証を受けています。macOS 12.3 以降が必要です（スクリーンショットは 14 以降）。
 
-**Windows:** ダウンロードはまだありません。ソースからビルドしてください。
+**Windows（プレビュー）:** 同じページに `OnTheFly_0.8.0_x64-setup.exe` があります。CI でビルドとテストは行っていますが、実際の Windows パソコンで動かしたことはありません。コード署名もないため、SmartScreen の警告が出ます。
 
 音声の言語を初めて選ぶと、その言語の音声認識モデルをダウンロードします。ほかには何もダウンロードしません。
 
@@ -140,7 +140,7 @@ cargo test --workspace
 
 **macOS 版は Mac でビルドします**（CI ではありません）: `scripts/build-mac.sh`（`--open` を付けると結果を起動します）。`APPLE_SIGNING_IDENTITY` に `security find-identity -v -p codesigning` で表示される証明書を設定すると、許可したプライバシー権限が再ビルド後も保たれます。設定しない場合はアドホック署名になり、再ビルドのたびに macOS が許可を求め直します。OnTheFly は macOS 12.3 以降で動作します。 リリース版はログファイルを書き出しません。不具合の調査には、`scripts/build-mac.sh --trace` で診断ログ（時刻と件数のみ。音声、発話内容、入力内容は記録しません）を書き出す版を作れます。`scripts/notarize-mac.sh` はその版の公証を拒否します。
 
-**Windows 版は CI で確認します**: `Windows check` ワークフローが Windows ランナーでビルドとテストを行います。手動で開始したときだけ動き、リポジトリが非公開の間はスキップされ、何も保存しません。
+**Windows 版は CI で確認します**: `Windows check` ワークフローが Windows ランナーでビルドとテストを行います。Windows 用インストーラーもビルドし、実行結果と一緒に 7 日間保存します。手動で開始したときだけ動き、リポジトリが非公開の間はスキップされます。
 
 macOS では、求められたら「システム設定 → プライバシーとセキュリティ」で OnTheFly に画面収録とアクセシビリティを許可してください。スクリーンショットには macOS 14 以降が必要です。
 

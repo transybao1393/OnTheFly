@@ -26,7 +26,7 @@ Faster requests, and OnTheFly now knows where it is.
 **Downloads**
 
 - macOS, Apple Silicon: `OnTheFly_0.8.0_arm64.dmg`, signed with a Developer ID and notarised by Apple. macOS 12.3 or later; screenshots need macOS 14 or later.
-- Windows: no download yet. The Windows backend has never been run, and this version's changes have not been compiled for Windows.
+- Windows, 64-bit (preview): `OnTheFly_0.8.0_x64-setup.exe`. It builds and passes its tests on a Windows runner, but it has never been run on a real Windows computer. It is not code-signed, so SmartScreen warns about it.
 
 **Known limits**
 

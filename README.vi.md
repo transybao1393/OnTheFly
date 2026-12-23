@@ -52,7 +52,7 @@ Các đoạn dưới đây quay giao diện thật. Yêu cầu trong đó là m�
 
 **macOS (Apple Silicon):** tải `OnTheFly_0.8.0_arm64.dmg` ở [trang Releases](https://github.com/transybao1393/OnTheFly/releases), mở ra rồi kéo OnTheFly vào Applications. Ứng dụng đã được ký và Apple công chứng (notarize). Cần macOS 12.3 trở lên (14 trở lên để chụp màn hình).
 
-**Windows:** chưa có bản tải; hãy dựng từ mã nguồn.
+**Windows (bản xem trước):** `OnTheFly_0.8.0_x64-setup.exe` có trên cùng trang đó. Bản này được dựng và kiểm thử trên CI nhưng chưa từng chạy trên máy Windows thật, và chưa được ký số nên SmartScreen sẽ cảnh báo.
 
 Lần đầu bạn chọn ngôn ngữ giọng nói, OnTheFly tải mô hình nhận dạng cho ngôn ngữ đó. Ngoài ra không tải gì khác.
 
@@ -140,7 +140,7 @@ cargo test --workspace
 
 **macOS được dựng trên máy Mac**, không phải trên CI: `scripts/build-mac.sh` (thêm `--open` để mở kết quả). Đặt `APPLE_SIGNING_IDENTITY` là một chứng chỉ lấy từ `security find-identity -v -p codesigning` để các quyền riêng tư bạn đã cấp còn hiệu lực sau mỗi lần dựng lại; nếu không, ứng dụng được ký tạm và macOS sẽ hỏi lại sau mỗi lần dựng. OnTheFly chạy trên macOS 12.3 trở lên. Bản phát hành không ghi tệp nhật ký nào. Để lần theo lỗi, `scripts/build-mac.sh --trace` tạo bản có ghi nhật ký chẩn đoán (chỉ thời gian và số đếm, không bao giờ có âm thanh, lời nói hay nội dung bạn gõ); `scripts/notarize-mac.sh` từ chối công chứng bản như vậy.
 
-**Windows được kiểm tra trên CI**: quy trình `Windows check` dựng và chạy kiểm thử trên máy Windows. Nó chỉ chạy khi được khởi động bằng tay, tự bỏ qua khi kho mã ở chế độ riêng tư, và không lưu lại gì.
+**Windows được kiểm tra trên CI**: quy trình `Windows check` dựng và chạy kiểm thử trên máy Windows. Nó cũng dựng bộ cài Windows và giữ kèm lượt chạy trong 7 ngày. Nó chỉ chạy khi được khởi động bằng tay và tự bỏ qua khi kho mã ở chế độ riêng tư.
 
 Trên macOS, khi được hỏi, hãy cấp cho OnTheFly quyền Ghi màn hình và Trợ năng trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật. Chụp màn hình cần macOS 14 trở lên.
 

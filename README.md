@@ -52,7 +52,7 @@ These clips show the real interface. The requests in them are simulated, so noth
 
 **macOS (Apple Silicon):** get `OnTheFly_0.8.0_arm64.dmg` from the [Releases page](https://github.com/transybao1393/OnTheFly/releases), open it and drag OnTheFly into Applications. The app is signed and notarised by Apple. Needs macOS 12.3 or later (14 or later for screenshots).
 
-**Windows:** no download yet; build from source.
+**Windows (preview):** `OnTheFly_0.8.0_x64-setup.exe` is on the same page. It is built and tested on CI but has never been run on a real Windows computer, and it is not code-signed, so SmartScreen will warn about it.
 
 The first time you choose a voice language, OnTheFly downloads the speech model for it. Nothing else is downloaded.
 
@@ -140,7 +140,7 @@ cargo test --workspace
 
 **macOS is built on a Mac**, not on CI: `scripts/build-mac.sh` (add `--open` to launch the result). Set `APPLE_SIGNING_IDENTITY` to a certificate from `security find-identity -v -p codesigning` so the privacy permissions you grant survive rebuilds; without it the app is signed ad hoc and macOS asks again after each rebuild. OnTheFly runs on macOS 12.3 or later. A release build writes no log file. For tracing a bug, `scripts/build-mac.sh --trace` makes a build that writes a diagnostic log (timings and counts only, never audio, transcripts or what you typed); `scripts/notarize-mac.sh` refuses to notarise such a build.
 
-**Windows is checked on CI**: the `Windows check` workflow builds and tests on a Windows runner. It runs only when started by hand, is skipped while the repository is private, and stores nothing.
+**Windows is checked on CI**: the `Windows check` workflow builds and tests on a Windows runner. It also builds the Windows installer and keeps it with the run for 7 days. It runs only when started by hand and is skipped while the repository is private.
 
 On macOS, grant OnTheFly Screen Recording and Accessibility in System Settings → Privacy & Security when asked. Screenshots need macOS 14 or later.
 
