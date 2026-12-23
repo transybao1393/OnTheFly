@@ -80,7 +80,7 @@ An AI with your mouse and keyboard needs brakes. These are on by default:
 
 - **Take over at any time.** Clicking or pressing a key pauses it. Only you can resume, from the bar. (With the real-pointer setting, moving the mouse pauses it too.)
 - **Stop.** One button: while a request is being carried out, the microphone button becomes the stop button. Pressing Escape twice or the tray menu also stops it.
-- **Ask first.** It asks before clicks on destructive-looking controls, typing into password fields, quit and delete shortcuts, anything in a terminal or system settings app, and links that carry data. A short search on a well-known search site opens without asking. A stricter mode asks before every action.
+- **Ask first.** It asks before clicks on destructive-looking controls, typing into password fields, quit and delete shortcuts, anything in a terminal or system settings app, and links that carry data. It also asks before typing card details on a site that is not for paying. A short search on a well-known search site opens without asking. A stricter mode asks before every action.
 - **A no is final.** When you decline, or do not answer within a minute, the request ends there. Nothing further is done for it, so the model cannot reach the same result another way.
 - **One action at a time.** While a confirmation is on screen nothing else can run, so the model cannot approve its own request.
 - **Blocked apps.** Name apps it must never act in.
@@ -95,6 +95,7 @@ Everything a mouse and keyboard can: click, double-click, right-click, long-pres
 - **Ghost pointer.** OnTheFly shows its own pointer and presses standard controls through the accessibility system, so your pointer stays where it is. Where an app needs a real click, your pointer is borrowed briefly and put back.
 - **Reads the page.** In Chrome, other Chromium browsers and Electron apps such as VS Code or Slack, OnTheFly asks for the page's own list of buttons, links and fields while it works, so the model acts on named controls instead of guessing from a picture.
 - **Several steps at once.** The model can send a whole plan in one go: open a page, wait for a button to appear, click it, type, and handle things that may or may not show up, such as a cookie banner. Fewer round trips to the model means a request finishes sooner: about half the time in our own tests.
+- **Knows what each site is for.** OnTheFly ships with a map of 60 kinds of site and app, and knows which kind about 700 sites and 500 apps are: a video platform, a marketplace, a bank. For each kind it knows the pages, what each one offers, what comes next and what needs your say-so, so the model plans the whole path at once instead of studying the screen. A site it has not met is noted once, on your computer only, and you can clear those notes in settings.
 - **Shortcut memory.** It ships with a built-in catalogue of shortcuts, reads each app's own from its menus, and prefers one shortcut over several clicks.
 - **English, Vietnamese and Japanese** interface and confirmations. Other system languages fall back to English.
 - **Above everything.** The bar and the ghost pointer stay on top, including over full-screen apps.

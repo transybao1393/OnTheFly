@@ -80,7 +80,7 @@ Một AI cầm chuột và bàn phím của bạn thì phải có phanh. Những
 
 - **Giành lại quyền bất cứ lúc nào.** Bạn bấm chuột hoặc nhấn phím là nó tạm dừng. Chỉ bạn mới cho chạy tiếp được, từ thanh lệnh. (Ở chế độ dùng con trỏ thật, di chuột cũng làm nó tạm dừng.)
 - **Dừng.** Chỉ một nút: khi đang thực hiện yêu cầu, nút micrô trở thành nút dừng. Nhấn Escape hai lần hoặc dùng trình đơn ở khay hệ thống cũng dừng được.
-- **Hỏi trước.** Nó hỏi trước khi bấm vào nút có vẻ gây mất dữ liệu, gõ vào ô mật khẩu, dùng phím tắt thoát hay xóa, làm bất cứ gì trong cửa sổ dòng lệnh hoặc phần cài đặt hệ thống, và mở liên kết có mang dữ liệu. Một lượt tìm kiếm ngắn trên trang tìm kiếm quen thuộc thì được mở mà không hỏi. Có chế độ chặt hơn: hỏi trước mọi thao tác.
+- **Hỏi trước.** Nó hỏi trước khi bấm vào nút có vẻ gây mất dữ liệu, gõ vào ô mật khẩu, dùng phím tắt thoát hay xóa, làm bất cứ gì trong cửa sổ dòng lệnh hoặc phần cài đặt hệ thống, và mở liên kết có mang dữ liệu. Nó cũng hỏi trước khi gõ thông tin thẻ vào một trang không dùng để thanh toán. Một lượt tìm kiếm ngắn trên trang tìm kiếm quen thuộc thì được mở mà không hỏi. Có chế độ chặt hơn: hỏi trước mọi thao tác.
 - **Đã từ chối là dừng hẳn.** Khi bạn từ chối, hoặc không trả lời trong một phút, yêu cầu kết thúc tại đó. Không còn thao tác nào được làm thêm, nên mô hình không thể đi đường khác để đạt cùng kết quả.
 - **Mỗi lần một thao tác.** Khi lời xác nhận đang hiện, không gì khác chạy được, nên mô hình không thể tự duyệt yêu cầu của chính nó.
 - **Ứng dụng bị chặn.** Nêu tên những ứng dụng nó không bao giờ được đụng tới.
@@ -95,6 +95,7 @@ Mọi thứ chuột và bàn phím làm được: bấm, bấm đúp, bấm ph�
 - **Con trỏ ma.** OnTheFly hiện con trỏ riêng và nhấn các nút thông thường qua hệ thống trợ năng, nên con trỏ của bạn vẫn ở yên. Khi ứng dụng cần một cú bấm thật, con trỏ của bạn được mượn trong chốc lát rồi trả về chỗ cũ.
 - **Đọc được trang.** Trong Chrome, các trình duyệt Chromium khác và ứng dụng Electron như VS Code hay Slack, OnTheFly lấy danh sách nút, liên kết và ô nhập của chính trang đó trong lúc làm việc, nên mô hình thao tác trên các nút có tên thay vì đoán từ ảnh chụp.
 - **Nhiều bước một lượt.** Mô hình gửi được cả kế hoạch trong một lần: mở trang, chờ một nút xuất hiện, bấm vào, gõ chữ, và xử lý cả những thứ có thể hiện hoặc không, như bảng hỏi cookie. Ít lượt trao đổi với mô hình hơn nên một yêu cầu xong sớm hơn: khoảng một nửa thời gian trong các lần thử của chúng tôi.
+- **Biết mỗi trang dùng để làm gì.** OnTheFly có sẵn bản đồ 60 loại trang web và ứng dụng, và biết khoảng 700 trang web cùng 500 ứng dụng thuộc loại nào: nền tảng video, sàn mua sắm, ngân hàng. Với mỗi loại, nó biết các trang, mỗi trang làm được gì, bước tiếp theo là gì và việc nào cần bạn đồng ý, nên mô hình lên kế hoạch cho cả chặng đường ngay từ đầu thay vì phải dò màn hình. Trang chưa gặp được ghi lại một lần, chỉ trên máy của bạn, và có thể xóa trong phần Cài đặt.
 - **Nhớ phím tắt.** Có sẵn một danh mục phím tắt, đọc thêm phím tắt riêng của từng ứng dụng từ trình đơn, và ưu tiên một phím tắt thay cho nhiều lần bấm.
 - **Giao diện và lời xác nhận bằng tiếng Anh, tiếng Việt và tiếng Nhật.** Ngôn ngữ hệ thống khác sẽ dùng tiếng Anh.
 - **Luôn ở trên cùng.** Thanh lệnh và con trỏ ma nằm trên mọi thứ, kể cả ứng dụng toàn màn hình.
