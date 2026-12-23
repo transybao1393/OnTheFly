@@ -171,6 +171,8 @@ const en = {
   "conn.api.removed": "Key removed",
   "conn.api.failed": "Could not save the key: {message}",
   "conn.api.modelLabel": "Model (optional)",
+  "conn.cc.modelLabel": "Model (optional)",
+  "conn.cc.modelNote": "Leave empty to use Claude Code's own default. Type sonnet or haiku for faster replies; they are less capable on hard tasks.",
   "conn.api.modelNote": "Leave empty to use the recommended model.",
 
   // ---- settings: voice
@@ -471,6 +473,8 @@ const vi: Record<StringId, string> = {
   "conn.api.removed": "Đã xóa khóa",
   "conn.api.failed": "Không lưu được khóa: {message}",
   "conn.api.modelLabel": "Mô hình (không bắt buộc)",
+  "conn.cc.modelLabel": "Mô hình (không bắt buộc)",
+  "conn.cc.modelNote": "Để trống nếu muốn dùng mô hình mặc định của Claude Code. Nhập sonnet hoặc haiku để phản hồi nhanh hơn; hai mô hình này kém hơn với việc khó.",
   "conn.api.modelNote": "Để trống nếu muốn dùng mô hình được khuyên dùng.",
 
   // ---- settings: voice
@@ -768,6 +772,8 @@ const ja: Record<StringId, string> = {
   "conn.api.removed": "キーを削除しました",
   "conn.api.failed": "キーを保存できませんでした: {message}",
   "conn.api.modelLabel": "モデル（任意）",
+  "conn.cc.modelLabel": "モデル（任意）",
+  "conn.cc.modelNote": "空欄にすると、Claude Code の既定のモデルを使います。sonnet または haiku と入力すると応答が速くなりますが、難しい作業では精度が下がります。",
   "conn.api.modelNote": "空欄にすると、推奨モデルを使います。",
 
   // ---- settings: voice

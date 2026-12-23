@@ -189,6 +189,10 @@ struct Inner {
     grace_until: Option<Instant>,
     /// Set while a confirmation card is on screen.
     confirming: Option<Arc<Notify>>,
+    /// The user declined an action of this request (or did not answer in
+    /// time). Nothing more is done for it: a "no" must not be something the
+    /// model can get around by another route. Cleared when the request ends.
+    declined: bool,
     recent_actions: VecDeque<Instant>,
     /// Keys and buttons currently held down. Empty outside `Running`.
     holds: Vec<Hold>,
@@ -218,6 +222,7 @@ pub struct GuardedDesktop {
     own_input: Mutex<Option<OwnInput>>,
     /// Run before each action; see [`GuardedDesktop::set_before_act`].
     before_act: Mutex<Option<Arc<BeforeAct>>>,
+    on_conclude: Mutex<Option<Arc<OnConclude>>>,
     next_confirm_id: AtomicU64,
     /// Shortcuts read from application menus. Never held across an await.
     shortcut_store: Mutex<shortcuts::Store>,
@@ -225,6 +230,9 @@ pub struct GuardedDesktop {
 
 /// See [`GuardedDesktop::set_before_act`].
 pub type BeforeAct = dyn Fn() -> bool + Send + Sync;
+
+/// Ends the request in progress with the model's closing sentence.
+pub type OnConclude = dyn Fn(String) -> bool + Send + Sync;
 /// How long a change of keyboard focus is given to take effect.
 const FOCUS_SETTLE: Duration = Duration::from_millis(200);
 
@@ -296,6 +304,7 @@ impl GuardedDesktop {
                 escape_seen: false,
                 grace_until: None,
                 confirming: None,
+                declined: false,
                 recent_actions: VecDeque::with_capacity(MAX_ACTIONS_PER_SECOND),
                 holds: Vec::new(),
                 last_pointer: None,
@@ -305,6 +314,7 @@ impl GuardedDesktop {
             cleanup: Mutex::new(None),
             own_input: Mutex::new(None),
             before_act: Mutex::new(None),
+            on_conclude: Mutex::new(None),
             next_confirm_id: AtomicU64::new(1),
         })
     }
@@ -322,6 +332,13 @@ impl GuardedDesktop {
     /// to take effect instead of typing into OnTheFly itself.
     pub fn set_before_act(&self, hook: Arc<BeforeAct>) {
         *lock(&self.before_act) = Some(hook);
+    }
+
+    /// How a request is ended when the model says its last steps completed
+    /// it (see [`Desktop::conclude`]). The hook gets the model's closing
+    /// sentence and returns true when it ended a request in progress.
+    pub fn set_on_conclude(&self, hook: Arc<OnConclude>) {
+        *lock(&self.on_conclude) = Some(hook);
     }
 
     pub fn set_config(&self, config: GuardConfig) {
@@ -389,6 +406,7 @@ impl GuardedDesktop {
             return;
         }
         if old == SessionState::Running {
+            g.declined = false;
             g.epoch += 1;
             g.last_escape = None;
             g.escape_seen = false;
@@ -512,6 +530,7 @@ impl GuardedDesktop {
             }
             match g.state {
                 SessionState::Paused | SessionState::Stopped => Err(state_error(g.state)),
+                SessionState::Running if g.declined => Err(DesktopError::Denied),
                 SessionState::Idle | SessionState::Running => {
                     self.set_state(&mut g, SessionState::Running);
                     g.last_call = Some(now);
@@ -761,6 +780,7 @@ impl GuardedDesktop {
             return Err(state_error(g.state));
         }
         if !approved {
+            g.declined = true;
             return Err(DesktopError::Denied);
         }
         let now = Instant::now();
@@ -960,12 +980,14 @@ impl Desktop for GuardedDesktop {
             }
         }
         self.touch();
-        self.sink.emit(SessionEvent::Observed {
-            app: describe::clean(&observation.app, 100),
-            window_title: describe::clean(&observation.window_title, 200),
-            with_screenshot: observation.screenshot.is_some(),
-            elements: observation.elements.len(),
-        });
+        if !opts.repeat {
+            self.sink.emit(SessionEvent::Observed {
+                app: describe::clean(&observation.app, 100),
+                window_title: describe::clean(&observation.window_title, 200),
+                with_screenshot: observation.screenshot.is_some(),
+                elements: observation.elements.len(),
+            });
+        }
         Ok(observation)
     }
 
@@ -1059,6 +1081,16 @@ impl Desktop for GuardedDesktop {
 
     fn permissions(&self) -> Permissions {
         self.backend.permissions()
+    }
+
+    fn conclude(&self, sentence: String) -> bool {
+        // Only a request that is still running can be ended this way: never
+        // one the user has paused or stopped.
+        if self.status().state != SessionState::Running {
+            return false;
+        }
+        let hook = lock(&self.on_conclude).clone();
+        hook.is_some_and(|hook| hook(describe::clean(sentence.trim(), 300)))
     }
 }
 

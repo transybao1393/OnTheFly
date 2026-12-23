@@ -126,6 +126,8 @@ unsafe extern "C" {
     pub fn CFNumberGetValue(n: CFTypeRef, ty: isize, out: *mut c_void) -> u8;
     pub fn CFNumberCreate(alloc: *const c_void, ty: isize, value: *const c_void) -> CFTypeRef;
     pub fn CFBooleanGetValue(b: CFTypeRef) -> u8;
+    pub static kCFBooleanTrue: CFTypeRef;
+    pub static kCFBooleanFalse: CFTypeRef;
     pub fn CFDictionaryGetValue(d: CFDictionaryRef, key: *const c_void) -> *const c_void;
     pub fn CFDictionaryCreate(
         alloc: *const c_void,
@@ -154,6 +156,7 @@ unsafe extern "C" {
     pub fn AXUIElementCreateSystemWide() -> AXUIElementRef;
     pub fn AXUIElementCreateApplication(pid: i32) -> AXUIElementRef;
     pub fn AXUIElementCopyAttributeValue(el: AXUIElementRef, attr: CFStringRef, value: *mut CFTypeRef) -> i32;
+    pub fn AXUIElementSetAttributeValue(el: AXUIElementRef, attr: CFStringRef, value: CFTypeRef) -> i32;
     pub fn AXUIElementCopyMultipleAttributeValues(
         el: AXUIElementRef,
         attrs: CFArrayRef,

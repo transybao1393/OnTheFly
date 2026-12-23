@@ -399,7 +399,9 @@ pub fn url_risk(url: &str) -> Option<UrlKind> {
     let (before_fragment, fragment) = after_scheme.split_once('#').unwrap_or((after_scheme, ""));
     let (location, query) = before_fragment.split_once('?').unwrap_or((before_fragment, ""));
     let (authority, path) = location.split_once('/').unwrap_or((location, ""));
-    if !query.is_empty() {
+    if !query.is_empty() && fragment.is_empty() && is_plain_search(url, authority, path, query) {
+        None
+    } else if !query.is_empty() {
         Some(UrlKind::Query)
     } else if !fragment.is_empty() {
         Some(UrlKind::Fragment)
@@ -410,6 +412,46 @@ pub fn url_risk(url: &str) -> Option<UrlKind> {
     } else {
         None
     }
+}
+
+/// Longest search a URL may carry without the user being asked.
+const MAX_SEARCH_QUERY: usize = 200;
+
+/// A short search on a well-known search site: the most common thing a user
+/// asks for, and one whose words go to the search engine the user would have
+/// typed them into anyway, not to a site of someone else's choosing. Kept
+/// narrow on purpose: https only, the exact host and path, nothing but the
+/// search words (and a language hint), and short.
+fn is_plain_search(url: &str, authority: &str, path: &str, query: &str) -> bool {
+    // (host, path after the slash, the parameter that holds the search)
+    const SITES: [(&str, &str, &str); 9] = [
+        ("www.google.com", "search", "q"),
+        ("google.com", "search", "q"),
+        ("www.google.com.vn", "search", "q"),
+        ("www.google.co.jp", "search", "q"),
+        ("www.bing.com", "search", "q"),
+        ("duckduckgo.com", "", "q"),
+        ("www.youtube.com", "results", "search_query"),
+        ("youtube.com", "results", "search_query"),
+        ("search.brave.com", "search", "q"),
+    ];
+    if !url.get(..8).is_some_and(|scheme| scheme.eq_ignore_ascii_case("https://")) || query.len() > MAX_SEARCH_QUERY {
+        return false;
+    }
+    let host = authority.to_ascii_lowercase();
+    let Some((_, _, search)) = SITES.iter().find(|(site, at, _)| host == *site && path == *at) else {
+        return false;
+    };
+    let mut searched = false;
+    for pair in query.split('&') {
+        match pair.split_once('=') {
+            Some((key, value)) if key == *search && !value.is_empty() && !searched => searched = true,
+            // A language hint, as browsers add themselves: two letters or xx-XX.
+            Some(("hl", value)) if value.len() <= 5 && value.chars().all(|c| c.is_ascii_alphabetic() || c == '-') => {}
+            _ => return false,
+        }
+    }
+    searched
 }
 
 // ------------------------------------------------------------------ rules
@@ -1162,7 +1204,9 @@ mod tests {
             // Anything that can carry a payload asks.
             ("https://example.com/?q=secret", true),
             ("https://example.com?q=secret", true),
-            ("https://www.google.com/search?q=weather", true),
+            // A search site with more than the search words still asks.
+            ("https://www.google.com/search?q=weather&tbm=isch", true),
+            ("https://shop.example/search?q=weather", true),
             ("https://example.com/page#section", true),
             ("https://example.com/#access_token=abc", true),
             ("https://example.com/?#x", true),
@@ -1180,6 +1224,40 @@ mod tests {
         }
         // An "@" in the path is not userinfo.
         assert_eq!(url_risk("https://example.com/@someone"), None);
+    }
+
+    #[test]
+    fn a_short_search_on_a_known_search_site_opens_without_asking() {
+        let long = format!("https://www.google.com/search?q={}", "a".repeat(MAX_SEARCH_QUERY));
+        let table: &[(&str, bool)] = &[
+            ("https://www.google.com/search?q=th%E1%BB%9Di+ti%E1%BA%BFt+H%C3%A0+N%E1%BB%99i", false),
+            ("https://google.com/search?q=weather&hl=vi", false),
+            ("HTTPS://WWW.Google.com/search?q=weather", false),
+            ("https://www.google.com.vn/search?q=vnexpress", false),
+            ("https://www.bing.com/search?q=rust", false),
+            ("https://duckduckgo.com/?q=rust", false),
+            ("https://www.youtube.com/results?search_query=lofi", false),
+            // Anything more than the search words is still shown first.
+            ("http://www.google.com/search?q=weather", true),
+            ("https://www.google.com/search?q=weather#frag", true),
+            ("https://www.google.com/search?q=a&q=b", true),
+            ("https://www.google.com/search?q=", true),
+            ("https://www.google.com/search?q=a&tbm=isch", true),
+            ("https://www.google.com/search?q=a&hl=vi%26x", true),
+            ("https://www.google.com/url?q=https://evil.example", true),
+            ("https://www.google.com/search/more?q=a", true),
+            ("https://www.google.com:8443/search?q=a", true),
+            ("https://user@www.google.com/search?q=a", true),
+            ("https://www.google.com.evil.example/search?q=a", true),
+            ("https://evil.example/search?q=a", true),
+            ("https://www.youtube.com/watch?v=abc", true),
+            (&long, true),
+        ];
+        for (url, asks) in table {
+            assert_eq!(url_risk(url).is_some(), *asks, "{url}");
+            let c = Case::new(Action::OpenUrl { url: (*url).into() });
+            assert_eq!(c.rule() == Some(Rule::UrlCarriesData), *asks, "{url}");
+        }
     }
 
     #[test]

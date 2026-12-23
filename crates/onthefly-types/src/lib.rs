@@ -81,6 +81,11 @@ pub struct ObserveOptions {
     /// Where to collect elements from.
     #[serde(default)]
     pub scope: ElementScope,
+    /// A repeat of a look that was just reported (waiting for a control to
+    /// appear): it is not announced again, so the activity log is not filled
+    /// with the same line. Never set from outside the app.
+    #[serde(skip)]
+    pub repeat: bool,
 }
 
 impl Default for ObserveOptions {
@@ -91,6 +96,7 @@ impl Default for ObserveOptions {
             max_elements: default_max_elements(),
             display: None,
             scope: ElementScope::default(),
+            repeat: false,
         }
     }
 }
@@ -400,7 +406,7 @@ pub enum DesktopError {
     Stopped,
     #[error("paused because the user is using the mouse or keyboard. Wait for the user to resume.")]
     Paused,
-    #[error("the user declined this action. Do not retry it; ask what they would like instead.")]
+    #[error("the user declined an action, or did not answer in time, so this request has ended and no further actions are accepted. Do not retry and do not try another way. Tell the user what was declined and ask what they would like instead.")]
     Denied,
     #[error("element not found: {0}. Call observe again; element ids expire on every observe.")]
     ElementNotFound(String),
@@ -429,6 +435,13 @@ pub trait Desktop: Send + Sync {
     /// `resume` here: resuming is only possible from the local UI.
     fn stop(&self);
     fn permissions(&self) -> Permissions;
+    /// The model says its last steps completed the request, and gives its
+    /// closing sentence (untrusted text). Returns true when the request in
+    /// progress is ended here and now, without another round trip to the
+    /// model; false when there is nothing to end, and the model carries on.
+    fn conclude(&self, _sentence: String) -> bool {
+        false
+    }
 }
 
 /// Physical (not synthetic) input from the user, reported by a backend.
@@ -679,6 +692,9 @@ pub struct Settings {
     pub provider: ProviderKind,
     /// Model id for the API provider. Empty means the provider's default.
     pub anthropic_model: String,
+    /// Model for the Claude Code provider: an alias such as "sonnet" or
+    /// "haiku", or a full model id. Empty means Claude Code's own default.
+    pub claude_code_model: String,
     /// Address of the OpenAI-compatible server. Empty means OpenAI's own.
     pub openai_base_url: String,
     /// Model id for the OpenAI-compatible provider. Empty means its default.
@@ -721,6 +737,7 @@ impl Default for Settings {
         Self {
             provider: ProviderKind::ClaudeCode,
             anthropic_model: String::new(),
+            claude_code_model: String::new(),
             openai_base_url: String::new(),
             openai_model: String::new(),
             confirm_mode: ConfirmMode::RiskyOnly,
@@ -789,6 +806,27 @@ pub struct VoiceModelInfo {
 // -------------------------------------------------------------------- keys
 
 /// Parsing for [`Action::Key`] combos, shared by every backend.
+/// A way for the platform crates to add lines to the app's diagnostic log.
+/// The lines say what happened in numbers and short labels; they must never
+/// carry text from the screen, window titles, or anything typed or spoken.
+/// Without a sink (every build for the public) nothing is even formatted.
+pub mod diag {
+    use std::sync::OnceLock;
+
+    static SINK: OnceLock<fn(&str)> = OnceLock::new();
+
+    /// Set once, at start-up; later calls are ignored.
+    pub fn set_sink(sink: fn(&str)) {
+        let _ = SINK.set(sink);
+    }
+
+    pub fn note(line: impl FnOnce() -> String) {
+        if let Some(sink) = SINK.get() {
+            sink(&line());
+        }
+    }
+}
+
 pub mod keys {
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
     pub enum Modifier {

@@ -19,11 +19,20 @@ const LOG_CAPACITY: usize = 300;
 pub struct UiSink {
     app: AppHandle,
     log: Mutex<VecDeque<SessionEvent>>,
+    /// The closing sentence of a request the model ended with its last steps.
+    /// The run is cut short there, and its "cancelled" ending is shown as
+    /// the success it was.
+    concluded: Mutex<Option<String>>,
 }
 
 impl UiSink {
     pub fn new(app: AppHandle) -> Arc<Self> {
-        Arc::new(Self { app, log: Mutex::new(VecDeque::with_capacity(LOG_CAPACITY)) })
+        Arc::new(Self { app, log: Mutex::new(VecDeque::with_capacity(LOG_CAPACITY)), concluded: Mutex::new(None) })
+    }
+
+    /// The next `RunFinished` is the end of a request that succeeded.
+    pub fn conclude(&self, sentence: String) {
+        *self.concluded.lock().unwrap() = Some(sentence);
     }
 
     pub fn history(&self) -> Vec<SessionEvent> {
@@ -33,6 +42,17 @@ impl UiSink {
 
 impl EventSink for UiSink {
     fn emit(&self, event: SessionEvent) {
+        let event = match event {
+            SessionEvent::RunStarted { .. } => {
+                *self.concluded.lock().unwrap() = None;
+                event
+            }
+            SessionEvent::RunFinished { run_id, ok, message, cost_usd } => match self.concluded.lock().unwrap().take() {
+                Some(sentence) => SessionEvent::RunFinished { run_id, ok: true, message: sentence, cost_usd },
+                None => SessionEvent::RunFinished { run_id, ok, message, cost_usd },
+            },
+            other => other,
+        };
         match &event {
             // Pointer positions drive the ghost pointer and are not history.
             SessionEvent::Pointer { display, x, y, pointer } => {

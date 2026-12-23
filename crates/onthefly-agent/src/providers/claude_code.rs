@@ -82,9 +82,18 @@ impl ClaudeCodeProvider {
 
     /// Pass `--model` (an alias such as `sonnet` or a full model id). By
     /// default Claude Code uses whatever model the user has configured.
+    ///
+    /// The name goes on the command line, so anything that is not a plain
+    /// model name (it must start with a letter or digit, and hold only
+    /// letters, digits and `. _ : - [ ]`) is ignored, never passed on.
     pub fn with_model(mut self, model: impl Into<String>) -> Self {
         let model = model.into();
-        self.model = (!model.trim().is_empty()).then_some(model);
+        let model = model.trim();
+        let plain = !model.is_empty()
+            && model.len() <= 80
+            && model.starts_with(|c: char| c.is_ascii_alphanumeric())
+            && model.chars().all(|c| c.is_ascii_alphanumeric() || "._:-[]".contains(c));
+        self.model = plain.then(|| model.to_string());
         self
     }
 
@@ -911,6 +920,18 @@ mod tests {
             assert!(args.iter().any(|a| a == flag), "{flag}");
         }
         assert!(!args.iter().any(|a| a.contains("dangerously")));
+    }
+
+    #[test]
+    fn only_a_plain_model_name_reaches_the_command_line() {
+        let sink: Arc<dyn EventSink> = Arc::new(RecordingSink::default());
+        let provider = |model: &str| ClaudeCodeProvider::new("http://127.0.0.1:1/mcp", "t", sink.clone()).with_model(model);
+        for ok in ["sonnet", " haiku ", "claude-sonnet-5-6", "opus[1m]", "us.anthropic.claude-x:0"] {
+            assert_eq!(provider(ok).model.as_deref(), Some(ok.trim()), "{ok}");
+        }
+        for bad in ["", "  ", "--dangerously-skip-permissions", "-p", "sonnet --tools Bash", "a;b", "a/b", "mô hình"] {
+            assert_eq!(provider(bad).model, None, "{bad}");
+        }
     }
 
     #[test]

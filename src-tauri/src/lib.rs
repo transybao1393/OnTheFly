@@ -894,13 +894,14 @@ async fn submit_prompt(app: AppHandle, shell: Shared<'_>, text: String) -> Resul
         return Err(t(lang, "That request is too long.", "Yêu cầu này quá dài.", "依頼が長すぎます。"));
     }
 
-    let (provider_kind, model, openai_url, openai_model) = {
+    let (provider_kind, model, openai_url, openai_model, claude_code_model) = {
         let settings = shell.settings.lock().unwrap();
         (
             settings.provider,
             settings.anthropic_model.clone(),
             settings.openai_base_url.trim().to_string(),
             settings.openai_model.trim().to_string(),
+            settings.claude_code_model.clone(),
         )
     };
     let sink: Arc<dyn EventSink> = shell.sink.clone();
@@ -926,7 +927,11 @@ async fn submit_prompt(app: AppHandle, shell: Shared<'_>, text: String) -> Resul
                         "Kết nối nội bộ của OnTheFly chưa chạy. Hãy khởi động lại OnTheFly.", "OnTheFly のローカル接続が動作していません。OnTheFly を再起動してください。",
                     )
                 })?;
-            Box::new(ClaudeCodeProvider::new(url, shell.mcp_token.clone(), sink).with_executable(claude))
+            Box::new(
+                ClaudeCodeProvider::new(url, shell.mcp_token.clone(), sink)
+                    .with_executable(claude)
+                    .with_model(claude_code_model),
+            )
         }
         ProviderKind::AnthropicApi => {
             let key = read_key(false).ok_or_else(|| {
@@ -1434,6 +1439,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 
     let handle = app.handle().clone();
     trace::init(&bridge::data_dir(&handle));
+    if trace::ENABLED {
+        onthefly_types::diag::set_sink(|line| trace::write(format_args!("{line}")));
+    }
     let settings = bridge::load_settings(&handle);
     let sink = UiSink::new(handle.clone());
     let confirmer = UiConfirmer::new(handle.clone());
@@ -1484,6 +1492,24 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         talk_opening: std::sync::atomic::AtomicBool::new(false),
     });
     app.manage(shell.clone());
+
+    // The model may end a request with its last steps, giving its closing
+    // sentence up front: the run is cut there instead of waiting through one
+    // more round trip for the same sentence.
+    {
+        let weak = Arc::downgrade(&shell);
+        shell.desktop.set_on_conclude(Arc::new(move |sentence: String| {
+            let Some(shell) = weak.upgrade() else { return false };
+            let run = shell.run.lock().unwrap();
+            let Some((run_id, cancel)) = run.as_ref() else { return false };
+            trace!("run: ended by the model's last steps, without a closing round trip");
+            shell.sink.emit(SessionEvent::AssistantText { run_id: run_id.clone(), text: sentence.clone() });
+            shell.sink.conclude(sentence);
+            // The run's own task sees this, finishes and returns to idle.
+            cancel.cancel();
+            true
+        }));
+    }
 
     if let Err(message) = apply_hotkeys(&handle, &shell, &settings) {
         shell.sink.emit(SessionEvent::Error { message });

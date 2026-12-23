@@ -62,6 +62,16 @@
         <div id="panel-claude-code" class="group" hidden>
           <h2 data-i18n="conn.cc.heading"></h2>
           <p id="cc-status" class="box notice"></p>
+          <div class="field">
+            <label class="label" for="cc-model" data-i18n="conn.cc.modelLabel"></label>
+            <input id="cc-model" class="input wide" type="text" autocomplete="off" spellcheck="false" list="cc-model-list" aria-describedby="cc-model-note" />
+            <datalist id="cc-model-list">
+              <option value="sonnet"></option>
+              <option value="haiku"></option>
+              <option value="opus"></option>
+            </datalist>
+            <p id="cc-model-note" class="note" data-i18n="conn.cc.modelNote"></p>
+          </div>
         </div>
 
         <div id="panel-api" class="group" hidden>

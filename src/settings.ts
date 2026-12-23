@@ -252,6 +252,8 @@ function wireConnection(): void {
     }
   });
 
+  const ccModel = $<HTMLInputElement>("cc-model");
+  ccModel.addEventListener("input", () => change((s) => (s.claude_code_model = ccModel.value.trim())));
   const model = $<HTMLInputElement>("api-model");
   model.addEventListener("input", () => change((s) => (s.anthropic_model = model.value.trim())));
 
@@ -963,6 +965,7 @@ function fillForm(s: Settings): void {
   // Tolerate settings saved by an older version.
   if (!Array.isArray(s.custom_shortcuts)) s.custom_shortcuts = [];
   $<HTMLInputElement>("api-model").value = s.anthropic_model;
+  $<HTMLInputElement>("cc-model").value = s.claude_code_model ?? "";
   $<HTMLInputElement>("openai-url").value = s.openai_base_url;
   $<HTMLInputElement>("openai-model").value = s.openai_model;
 

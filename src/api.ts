@@ -60,6 +60,7 @@ export type ConfirmMode = "risky_only" | "every_action";
 export interface Settings {
   provider: ProviderKind;
   anthropic_model: string;
+  claude_code_model: string;
   /** Address of the OpenAI-compatible server; empty for OpenAI's own. */
   openai_base_url: string;
   /** Model for the OpenAI-compatible provider; empty for its default. */

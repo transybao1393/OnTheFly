@@ -45,6 +45,19 @@ pub struct Snapshot {
     /// Nodes visited and whether a cap or the time budget cut the walk short.
     pub visited: usize,
     pub truncated: bool,
+    /// Diagnostics, in numbers only. Which limit cut the walk short ("" if
+    /// none): "time", "nodes", "elements" or "depth".
+    pub cut: &'static str,
+    /// Nodes that did not answer (timed out or failed).
+    pub unanswered: usize,
+    /// Whether the focused window is in full screen, when the app says.
+    pub fullscreen: Option<bool>,
+    /// Windows the application reports.
+    pub windows: usize,
+    /// Web pages met on the walk and how many children they had in all. A
+    /// page with no children has not exposed its content.
+    pub web_areas: usize,
+    pub web_children: usize,
 }
 
 pub fn is_trusted() -> bool {
@@ -170,6 +183,41 @@ fn pids_of_bundle(bundle_id: &str) -> Vec<i32> {
             })
             .collect()
     })
+}
+
+/// Bundle identifier of a running application ("" if unknown).
+pub fn bundle_id_of(pid: i32) -> String {
+    use objc2::msg_send;
+    use objc2::runtime::{AnyClass, AnyObject};
+    let Some(class) = AnyClass::get(c"NSRunningApplication") else { return String::new() };
+    objc2::rc::autoreleasepool(|_| unsafe {
+        let app: *mut AnyObject = msg_send![class, runningApplicationWithProcessIdentifier: pid];
+        if app.is_null() {
+            return String::new();
+        }
+        let id: *mut AnyObject = msg_send![app, bundleIdentifier];
+        // NSString is toll-free bridged to CFString.
+        string_from(id as CFTypeRef, 200).unwrap_or_default()
+    })
+}
+
+/// The application's accessibility object, with our message timeout set.
+pub fn application(pid: i32) -> Option<Cf> {
+    let app = Cf::owned(unsafe { AXUIElementCreateApplication(pid) })?;
+    unsafe { AXUIElementSetMessagingTimeout(app.as_ptr(), MESSAGING_TIMEOUT_SECS) };
+    Some(app)
+}
+
+/// A yes/no attribute of an element (`None` if it has none).
+pub fn flag(el: &Cf, name: &str) -> Option<bool> {
+    attr(el, name).and_then(|v| bool_from(v.as_ptr()))
+}
+
+/// Set a yes/no attribute. True when the application accepted it.
+pub fn set_flag(el: &Cf, name: &str, on: bool) -> bool {
+    let name = cfstr(name);
+    let value = unsafe { if on { kCFBooleanTrue } else { kCFBooleanFalse } };
+    unsafe { AXUIElementSetAttributeValue(el.as_ptr(), name.as_ptr(), value) == 0 }
 }
 
 /// Processes that own the Dock and the menu-bar extras. The Dock is found by
@@ -374,12 +422,28 @@ struct Walker<'a> {
     out: Vec<RawElement>,
     visited: usize,
     truncated: bool,
+    cut: &'static str,
+    unanswered: usize,
+    web_areas: usize,
+    web_children: usize,
 }
 
 impl Walker<'_> {
     fn spent(&mut self) -> bool {
-        if self.visited >= MAX_NODES || self.out.len() >= self.cap || Instant::now() >= self.deadline {
+        let limit = if self.visited >= MAX_NODES {
+            "nodes"
+        } else if self.out.len() >= self.cap {
+            "elements"
+        } else if Instant::now() >= self.deadline {
+            "time"
+        } else {
+            ""
+        };
+        if !limit.is_empty() {
             self.truncated = true;
+            if self.cut.is_empty() {
+                self.cut = limit;
+            }
         }
         self.truncated
     }
@@ -401,7 +465,10 @@ impl Walker<'_> {
                 break;
             }
             self.visited += 1;
-            let Some(vals) = copy_batch(&el, &attrs.batch, A_SELECTED + 1) else { continue };
+            let Some(vals) = copy_batch(&el, &attrs.batch, A_SELECTED + 1) else {
+                self.unanswered += 1;
+                continue;
+            };
             let at = |i: isize| unsafe { CFArrayGetValueAtIndex(vals.as_ptr(), i) };
 
             let frame = match (point_from(at(A_POSITION)), size_from(at(A_SIZE))) {
@@ -422,6 +489,12 @@ impl Walker<'_> {
             let role = string_from(at(A_ROLE), 64).unwrap_or_default();
             let subrole = string_from(at(A_SUBROLE), 64).unwrap_or_default();
             let children = at(A_CHILDREN);
+            if role == "AXWebArea" {
+                self.web_areas += 1;
+                if is_array(children) {
+                    self.web_children += unsafe { CFArrayGetCount(children) }.max(0) as usize;
+                }
+            }
             let kind = if depth == 0 && root_as.is_some() { root_as } else { normalise_role(&role, &subrole) };
             let mut descend = true;
             // A closed menu (and everything in it) has no area: not on screen.
@@ -479,6 +552,9 @@ impl Walker<'_> {
             }
             if depth >= MAX_DEPTH {
                 self.truncated = true;
+                if self.cut.is_empty() {
+                    self.cut = "depth";
+                }
                 continue;
             }
             unsafe {
@@ -583,6 +659,10 @@ pub fn snapshot(
     if let Some(window) = &window {
         snap.window_title = attr_string(window, "AXTitle", LABEL_UNITS).map(clean).unwrap_or_default();
     }
+    if want_elements && let Some(target) = target {
+        snap.fullscreen = window.as_ref().and_then(|w| attr(w, "AXFullScreen")).and_then(|v| bool_from(v.as_ptr()));
+        snap.windows = element_list(attr(&target.element, "AXWindows"), 64).len();
+    }
     if !want_elements || max_elements == 0 {
         return snap;
     }
@@ -590,7 +670,18 @@ pub fn snapshot(
     // Collect a little more than asked for, so that trimming can favour real
     // controls over static text.
     let cap = max_elements.saturating_mul(3).clamp(max_elements, 1200);
-    let mut walker = Walker { attrs: &attrs, deadline, cap, out: Vec::new(), visited: 0, truncated: false };
+    let mut walker = Walker {
+        attrs: &attrs,
+        deadline,
+        cap,
+        out: Vec::new(),
+        visited: 0,
+        truncated: false,
+        cut: "",
+        unanswered: 0,
+        web_areas: 0,
+        web_children: 0,
+    };
 
     match (scope, target) {
         (ElementScope::Window, Some(target)) => {
@@ -631,6 +722,10 @@ pub fn snapshot(
 
     snap.visited = walker.visited;
     snap.truncated = walker.truncated;
+    snap.cut = walker.cut;
+    snap.unanswered = walker.unanswered;
+    snap.web_areas = walker.web_areas;
+    snap.web_children = walker.web_children;
     snap.elements = walker.out;
     trim_to_budget(&mut snap.elements, max_elements, |e| e.role);
     snap

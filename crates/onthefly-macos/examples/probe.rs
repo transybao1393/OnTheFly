@@ -88,6 +88,7 @@ async fn probe() {
         elements,
         max_elements: 150,
         display,
+        repeat: false,
         scope,
     };
 

@@ -17,6 +17,7 @@ mod layout;
 mod mainthread;
 mod roles;
 mod shortcuts;
+mod wake;
 mod watch;
 
 use std::process::{Command, Stdio};
@@ -224,11 +225,36 @@ impl Inner {
             None
         };
 
+        // Browsers and Electron apps expose their pages only when asked.
+        let wake = match &target {
+            Some(target) if opts.elements => Some(wake::ensure(target)),
+            _ => None,
+        };
+        let walk_started = std::time::Instant::now();
         let snap = if perms.accessibility {
             ax::snapshot(target.as_ref(), self.pid, opts.scope, opts.elements, opts.max_elements, ELEMENT_BUDGET)
         } else {
             ax::Snapshot::default()
         };
+        if opts.elements {
+            // Numbers only: nothing here says what is on the screen.
+            let walk_ms = walk_started.elapsed().as_millis();
+            onthefly_types::diag::note(|| {
+                format!(
+                    "look: {} nodes visited, {} unanswered, {} controls, {} ms, cut short by {}, full screen {}, {} windows, {} web pages with {} children, page switch {}",
+                    snap.visited,
+                    snap.unanswered,
+                    snap.elements.len(),
+                    walk_ms,
+                    if snap.cut.is_empty() { "nothing" } else { snap.cut },
+                    snap.fullscreen.map_or("unknown", |f| if f { "yes" } else { "no" }),
+                    snap.windows,
+                    snap.web_areas,
+                    snap.web_children,
+                    wake.map_or_else(|| "not tried".to_string(), wake::Wake::label),
+                )
+            });
+        }
         let app = match (&target, &front) {
             (Some(t), _) => t.name.clone(),
             (None, Some(f)) => f.app.clone(),
@@ -502,6 +528,7 @@ impl Inner {
     }
 
     fn perform_blocking(&self, action: &Action) -> Result<ActionOutcome, DesktopError> {
+        wake::touch();
         let done = |message: String| Ok(ActionOutcome { message });
         match action {
             Action::OpenApp { name } => {

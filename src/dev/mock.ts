@@ -50,6 +50,7 @@ export function install(label: "bar" | "settings" | "overlay"): void {
   let settings: Settings = {
     provider: "claude_code",
     anthropic_model: "",
+    claude_code_model: "",
     openai_base_url: "",
     openai_model: "",
     confirm_mode: "risky_only",

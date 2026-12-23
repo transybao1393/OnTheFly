@@ -111,6 +111,9 @@ pub struct MockDesktop {
     /// Displays reported by `observe`. Empty behaves like a single display.
     pub displays: Mutex<Vec<DisplayInfo>>,
     pub shortcut_queries: Mutex<Vec<Option<String>>>,
+    /// When true, `conclude` ends the request (and records the sentence).
+    pub accept_conclude: Mutex<bool>,
+    pub concluded: Mutex<Vec<String>>,
 }
 
 impl MockDesktop {
@@ -200,6 +203,14 @@ impl Desktop for MockDesktop {
             truncated,
             lang: Default::default(),
         })
+    }
+
+    fn conclude(&self, sentence: String) -> bool {
+        if !*self.accept_conclude.lock().unwrap() {
+            return false;
+        }
+        self.concluded.lock().unwrap().push(sentence);
+        true
     }
 
     fn status(&self) -> SessionStatus {

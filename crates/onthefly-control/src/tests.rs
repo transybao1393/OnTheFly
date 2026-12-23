@@ -782,8 +782,9 @@ async fn a_denied_confirmation_does_not_let_the_queued_click_approve_it() {
 
     r.confirmer.answer(false);
     assert!(matches!(risky.await.unwrap(), Err(DesktopError::Denied)));
-    sneaky.await.unwrap().unwrap();
-    assert_eq!(r.backend.performed(), vec![click_at(500.0, 400.0)], "the risky click never ran");
+    // A "no" ends the request: what was queued behind it does not run either.
+    assert!(matches!(sneaky.await.unwrap(), Err(DesktopError::Denied)));
+    assert!(r.backend.performed().is_empty(), "neither click ran");
 }
 
 // ----------------------------------------------------------- confirmation
@@ -843,9 +844,13 @@ async fn unanswered_confirmation_times_out_as_denied() {
     assert!(matches!(pending.await.unwrap(), Err(DesktopError::Denied)));
     assert_eq!(started.elapsed(), CONFIRM_TIMEOUT);
     assert!(r.backend.performed().is_empty());
-    assert_eq!(r.state(), Running, "a timeout denies one action; it does not stop the session");
+    assert_eq!(r.state(), Running, "a timeout is a \"no\", not a stop");
+    // No answer is a "no", and a "no" ends the request: nothing else runs.
+    assert!(matches!(r.act(mv()).await, Err(DesktopError::Denied)));
+    assert!(r.backend.performed().is_empty());
 
-    // The session is usable again and the user's next input counts.
+    // The next request works as usual and the user's input counts.
+    r.desk.finish();
     r.act(mv()).await.unwrap();
     r.input(UserInput::Pointer);
     assert_eq!(r.state(), Paused);
@@ -1487,6 +1492,8 @@ async fn the_model_always_gets_english_errors() {
     assert!(denied.to_string().is_ascii());
     let (summary, ok, message) = r.sink.finished().pop().unwrap();
     assert_eq!((summary.as_str(), ok, message.as_str()), ("Nhấp vào \"Xóa\" trong Safari", false, "Bạn đã từ chối thao tác này."));
+    // A new request.
+    r.desk.finish();
 
     // Refused as invalid: the same.
     let invalid = r.act(click_at(5000.0, 5.0)).await.unwrap_err();
@@ -1584,10 +1591,12 @@ async fn a_held_modifier_makes_the_next_key_the_chord_it_really_is() {
     r.act(key_down("Cmd")).await.unwrap();
     let _ = r.act(key("q")).await;
     assert_eq!(r.confirmer.last().summary, "Press q holding cmd in Safari");
-    r.act(key_up("cmd")).await.unwrap();
+    // The "no" ended that request, and with it the hold: in the next one
+    // the key is plain again.
+    r.desk.finish();
     r.act(key("q")).await.unwrap();
     assert_eq!(r.confirmer.asked(), 1);
-    assert_eq!(r.backend.performed(), vec![key_down("Cmd"), key_up("cmd"), key("q")]);
+    assert_eq!(r.backend.performed(), vec![key_down("Cmd"), key("q")]);
 }
 
 #[tokio::test(start_paused = true)]
@@ -2250,6 +2259,7 @@ async fn a_marked_built_in_shortcut_asks_in_its_app_in_both_languages() {
     assert!(matches!(result, Err(DesktopError::Denied)), "{result:?}");
     assert!(r.backend.performed().is_empty());
     assert_eq!(r.confirmer.last().reason, "This shortcut in Mail: Send the message being written.");
+    r.desk.finish();
     // An unmarked shortcut of the same app goes straight through.
     r.act(key("cmd+r")).await.unwrap();
     assert_eq!(r.confirmer.asked(), 1);
@@ -2273,6 +2283,7 @@ async fn a_marked_built_in_shortcut_asks_in_its_app_in_both_languages() {
     r.backend.set_app("Zoom");
     assert!(matches!(r.act(key("alt+r")).await, Err(DesktopError::Denied)));
     assert_eq!(r.confirmer.last().reason, "This shortcut in Zoom: Start or stop recording the meeting to this computer.");
+    r.desk.finish();
     // A terminal asks about every key; for a marked one it says what it does.
     r.backend.set_app("WindowsTerminal");
     assert!(matches!(r.act(key("ctrl+shift+w")).await, Err(DesktopError::Denied)));
@@ -2280,6 +2291,7 @@ async fn a_marked_built_in_shortcut_asks_in_its_app_in_both_languages() {
         r.confirmer.last().reason,
         "This shortcut in WindowsTerminal: Close the current pane or tab (ends what is running in it)."
     );
+    r.desk.finish();
     assert!(matches!(r.act(key("ctrl+shift+t")).await, Err(DesktopError::Denied)));
     assert_eq!(r.confirmer.last().reason, text::Reason::SensitiveApp("WindowsTerminal".into()).text(Lang::En));
     assert_eq!(r.confirmer.asked(), 3);
@@ -2340,14 +2352,15 @@ async fn a_marked_site_shortcut_asks_on_that_site_and_reads_the_title_only_then(
         r.confirmer.last().reason,
         "This shortcut in Gmail: Archive the conversation [only with keyboard shortcuts turned on in Gmail settings]."
     );
+    r.desk.finish();
     // Held, too.
     r.act(key_down("ctrl")).await.unwrap();
     r.act(key_down("alt")).await.unwrap();
     *lock(&r.backend.title) = "Budget - Google Sheets - Google Chrome".into();
     assert!(matches!(r.act(key("minus")).await, Err(DesktopError::Denied)));
     assert_eq!(r.confirmer.last().reason, "This shortcut in Google Sheets: Delete the selected rows or columns.");
-    r.act(key_up("alt")).await.unwrap();
-    r.act(key_up("ctrl")).await.unwrap();
+    // The request ends there, and what it held is let go with it.
+    r.desk.finish();
     assert_eq!((r.confirmer.asked(), titles_read(&r)), (2, 2));
 
     // The same key on another site: read once more, nothing asked.
@@ -2363,6 +2376,7 @@ async fn a_marked_site_shortcut_asks_on_that_site_and_reads_the_title_only_then(
         "This shortcut could not be checked against the page in front. In Gmail it means: Archive the conversation \
          [only with keyboard shortcuts turned on in Gmail settings]."
     );
+    r.desk.finish();
 
     // Outside a browser the key is just a key, and no title is read.
     let read = titles_read(&r);
@@ -2377,6 +2391,7 @@ async fn a_marked_site_shortcut_asks_on_that_site_and_reads_the_title_only_then(
     *lock(&r.backend.title) = "Hộp thư đến - Gmail".into();
     assert!(matches!(r.act(key("cmd+enter")).await, Err(DesktopError::Denied)));
     assert_eq!(r.confirmer.last().reason, "Phím tắt này trong Gmail: Gửi thư đang soạn.");
+    r.desk.finish();
     *lock(&r.backend.title) = "Example Domain".into();
     assert!(matches!(r.act(key("cmd+enter")).await, Err(DesktopError::Denied)));
     assert_eq!(r.confirmer.last().reason, text::Reason::Chord(risk::ChordKind::Send).text(Lang::Vi));
@@ -2395,4 +2410,69 @@ async fn the_shortcut_list_marks_what_will_ask() {
 
     r.desk.set_config(GuardConfig { language: Lang::Vi, ..base() });
     assert_eq!(r.desk.shortcuts(None).await.unwrap().lang, Lang::Vi);
+}
+
+#[tokio::test]
+async fn only_a_running_request_can_be_concluded_by_the_model() {
+    let r = rig(Answer::Yes);
+    let heard: Arc<Mutex<Vec<String>>> = Arc::default();
+    // No hook yet: nothing to end.
+    r.act(mv()).await.unwrap();
+    assert!(!r.desk.conclude("Done.".into()));
+
+    let sink = heard.clone();
+    r.desk.set_on_conclude(Arc::new(move |sentence| {
+        sink.lock().unwrap().push(sentence);
+        true
+    }));
+    assert_eq!(r.state(), Running);
+    assert!(r.desk.conclude("  Opened the site.  ".into()));
+    assert_eq!(*heard.lock().unwrap(), ["Opened the site."]);
+
+    // Stopped by the user: the model cannot turn that into a success.
+    r.desk.stop();
+    assert!(!r.desk.conclude("All done!".into()));
+    // Idle (nothing has acted): nothing to end either.
+    r.desk.finish();
+    assert_eq!(r.state(), Idle);
+    assert!(!r.desk.conclude("All done!".into()));
+    assert_eq!(heard.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn a_repeat_look_is_not_announced_again() {
+    let r = rig(Answer::Yes);
+    let looks = |r: &Rig| r.sink.events().iter().filter(|e| matches!(e, SessionEvent::Observed { .. })).count();
+    r.desk.observe(ObserveOptions { screenshot: false, ..Default::default() }).await.unwrap();
+    assert_eq!(looks(&r), 1);
+    for _ in 0..3 {
+        r.desk.observe(ObserveOptions { screenshot: false, repeat: true, ..Default::default() }).await.unwrap();
+    }
+    assert_eq!(looks(&r), 1);
+}
+
+#[tokio::test]
+async fn a_declined_action_cannot_be_reached_by_another_route() {
+    let r = rig(Answer::No);
+    r.backend.set_app("Mail");
+    // Sending is declined...
+    assert!(matches!(r.act(key("cmd+shift+d")).await, Err(DesktopError::Denied)));
+    assert_eq!(r.confirmer.asked(), 1);
+    // ...so nothing else is done for this request: not a harmless key, not
+    // a click, not opening something. The user is not even asked again.
+    for action in [key("tab"), mv(), click_at(500.0, 400.0), Action::OpenUrl { url: "https://example.com".into() }] {
+        let result = r.act(action.clone()).await;
+        assert!(matches!(result, Err(DesktopError::Denied)), "{action:?}: {result:?}");
+    }
+    assert_eq!(r.confirmer.asked(), 1);
+    assert!(r.backend.performed().is_empty());
+    // Looking is refused as well, as it is after a stop or a take-over.
+    let look = r.desk.observe(ObserveOptions { screenshot: false, ..Default::default() }).await;
+    assert!(matches!(look, Err(DesktopError::Denied)));
+    assert_eq!(r.state(), Running);
+
+    // The user's next request starts clean.
+    r.desk.finish();
+    r.act(mv()).await.unwrap();
+    assert_eq!(r.backend.performed(), vec![mv()]);
 }
