@@ -68,6 +68,8 @@ Bạn dùng mô hình của chính mình. Không có gì đi kèm sẵn và khô
 
 Khóa API được giữ trong kho mật khẩu của hệ điều hành, không bao giờ nằm trong tệp cài đặt. Mô hình dùng qua kết nối tương thích OpenAI phải đọc được hình ảnh và gọi được công cụ.
 
+Với Claude Code, bạn có thể nêu tên mô hình trong phần cài đặt. Để trống nếu muốn dùng mô hình mặc định của Claude Code, hoặc nhập `sonnet` hay `haiku` để phản hồi nhanh hơn.
+
 ### Dùng OnTheFly từ chương trình AI khác
 
 OnTheFly còn chạy một máy chủ MCP nội bộ (chỉ ở 127.0.0.1, có mã xác thực), nên chương trình có sẵn mô hình riêng có thể dùng công cụ chuột và bàn phím của OnTheFly. Mục Cài đặt → Kết nối cho biết cần sao chép gì cho Claude Code, Codex và Gemini CLI, cùng địa chỉ và tiêu đề xác thực cho các chương trình khác. Ứng dụng ChatGPT không kết nối được theo cách này vì nó chỉ tới được máy chủ trên internet.
@@ -78,7 +80,8 @@ Một AI cầm chuột và bàn phím của bạn thì phải có phanh. Những
 
 - **Giành lại quyền bất cứ lúc nào.** Bạn bấm chuột hoặc nhấn phím là nó tạm dừng. Chỉ bạn mới cho chạy tiếp được, từ thanh lệnh. (Ở chế độ dùng con trỏ thật, di chuột cũng làm nó tạm dừng.)
 - **Dừng.** Chỉ một nút: khi đang thực hiện yêu cầu, nút micrô trở thành nút dừng. Nhấn Escape hai lần hoặc dùng trình đơn ở khay hệ thống cũng dừng được.
-- **Hỏi trước.** Nó hỏi trước khi bấm vào nút có vẻ gây mất dữ liệu, gõ vào ô mật khẩu, dùng phím tắt thoát hay xóa, làm bất cứ gì trong cửa sổ dòng lệnh hoặc phần cài đặt hệ thống, và mở liên kết có mang dữ liệu. Có chế độ chặt hơn: hỏi trước mọi thao tác.
+- **Hỏi trước.** Nó hỏi trước khi bấm vào nút có vẻ gây mất dữ liệu, gõ vào ô mật khẩu, dùng phím tắt thoát hay xóa, làm bất cứ gì trong cửa sổ dòng lệnh hoặc phần cài đặt hệ thống, và mở liên kết có mang dữ liệu. Một lượt tìm kiếm ngắn trên trang tìm kiếm quen thuộc thì được mở mà không hỏi. Có chế độ chặt hơn: hỏi trước mọi thao tác.
+- **Đã từ chối là dừng hẳn.** Khi bạn từ chối, hoặc không trả lời trong một phút, yêu cầu kết thúc tại đó. Không còn thao tác nào được làm thêm, nên mô hình không thể đi đường khác để đạt cùng kết quả.
 - **Mỗi lần một thao tác.** Khi lời xác nhận đang hiện, không gì khác chạy được, nên mô hình không thể tự duyệt yêu cầu của chính nó.
 - **Ứng dụng bị chặn.** Nêu tên những ứng dụng nó không bao giờ được đụng tới.
 - **Mật khẩu** không xuất hiện trong nhật ký, lời xác nhận hay những gì mô hình được thấy.
@@ -90,6 +93,8 @@ Các quy tắc này bắt lỗi sơ suất; chúng không phải là một hộp
 Mọi thứ chuột và bàn phím làm được: bấm, bấm đúp, bấm phải, nhấn giữ, kéo theo đường đi, cuộn, giữ phím và nút, gõ bằng mọi ngôn ngữ, và nhấn phím tắt đúng theo bố cục bàn phím của bạn. Nó nhắm được cửa sổ phía trước, trình đơn đang mở, thanh trình đơn, Dock hoặc thanh tác vụ, trên mọi màn hình.
 
 - **Con trỏ ma.** OnTheFly hiện con trỏ riêng và nhấn các nút thông thường qua hệ thống trợ năng, nên con trỏ của bạn vẫn ở yên. Khi ứng dụng cần một cú bấm thật, con trỏ của bạn được mượn trong chốc lát rồi trả về chỗ cũ.
+- **Đọc được trang.** Trong Chrome, các trình duyệt Chromium khác và ứng dụng Electron như VS Code hay Slack, OnTheFly lấy danh sách nút, liên kết và ô nhập của chính trang đó trong lúc làm việc, nên mô hình thao tác trên các nút có tên thay vì đoán từ ảnh chụp.
+- **Nhiều bước một lượt.** Mô hình gửi được cả kế hoạch trong một lần: mở trang, chờ một nút xuất hiện, bấm vào, gõ chữ, và xử lý cả những thứ có thể hiện hoặc không, như bảng hỏi cookie. Ít lượt trao đổi với mô hình hơn nên một yêu cầu xong sớm hơn: khoảng một nửa thời gian trong các lần thử của chúng tôi.
 - **Nhớ phím tắt.** Có sẵn một danh mục phím tắt, đọc thêm phím tắt riêng của từng ứng dụng từ trình đơn, và ưu tiên một phím tắt thay cho nhiều lần bấm.
 - **Giao diện và lời xác nhận bằng tiếng Anh, tiếng Việt và tiếng Nhật.** Ngôn ngữ hệ thống khác sẽ dùng tiếng Anh.
 - **Luôn ở trên cùng.** Thanh lệnh và con trỏ ma nằm trên mọi thứ, kể cả ứng dụng toàn màn hình.

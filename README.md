@@ -68,6 +68,8 @@ You bring your own model. Nothing is bundled and there is no OnTheFly account.
 
 API keys are stored in the operating system's keychain, never in a settings file. A model used through the OpenAI-compatible connection must be able to read images and call tools.
 
+With Claude Code you can name the model in settings. Leave it empty for Claude Code's own default, or enter `sonnet` or `haiku` for faster replies.
+
 ### Use OnTheFly from another AI program
 
 OnTheFly also runs a local MCP server (127.0.0.1 only, bearer token), so a program that has its own model can use OnTheFly's mouse and keyboard tools. Settings → Connection shows what to copy for Claude Code, Codex and Gemini CLI, and the raw address and header for anything else. The ChatGPT app cannot connect this way, because it only reaches servers on the internet.
@@ -78,7 +80,8 @@ An AI with your mouse and keyboard needs brakes. These are on by default:
 
 - **Take over at any time.** Clicking or pressing a key pauses it. Only you can resume, from the bar. (With the real-pointer setting, moving the mouse pauses it too.)
 - **Stop.** One button: while a request is being carried out, the microphone button becomes the stop button. Pressing Escape twice or the tray menu also stops it.
-- **Ask first.** It asks before clicks on destructive-looking controls, typing into password fields, quit and delete shortcuts, anything in a terminal or system settings app, and links that carry data. A stricter mode asks before every action.
+- **Ask first.** It asks before clicks on destructive-looking controls, typing into password fields, quit and delete shortcuts, anything in a terminal or system settings app, and links that carry data. A short search on a well-known search site opens without asking. A stricter mode asks before every action.
+- **A no is final.** When you decline, or do not answer within a minute, the request ends there. Nothing further is done for it, so the model cannot reach the same result another way.
 - **One action at a time.** While a confirmation is on screen nothing else can run, so the model cannot approve its own request.
 - **Blocked apps.** Name apps it must never act in.
 - **Passwords** are kept out of logs, confirmations and what the model is shown.
@@ -90,6 +93,8 @@ These rules catch mistakes; they are not a sandbox. A hostile web page can still
 Everything a mouse and keyboard can: click, double-click, right-click, long-press, drag along a path, scroll, hold keys and buttons, type in any language, and press shortcuts that follow your keyboard layout. It can target the window in front, open menus, the menu bar, the Dock or taskbar, on any monitor.
 
 - **Ghost pointer.** OnTheFly shows its own pointer and presses standard controls through the accessibility system, so your pointer stays where it is. Where an app needs a real click, your pointer is borrowed briefly and put back.
+- **Reads the page.** In Chrome, other Chromium browsers and Electron apps such as VS Code or Slack, OnTheFly asks for the page's own list of buttons, links and fields while it works, so the model acts on named controls instead of guessing from a picture.
+- **Several steps at once.** The model can send a whole plan in one go: open a page, wait for a button to appear, click it, type, and handle things that may or may not show up, such as a cookie banner. Fewer round trips to the model means a request finishes sooner: about half the time in our own tests.
 - **Shortcut memory.** It ships with a built-in catalogue of shortcuts, reads each app's own from its menus, and prefers one shortcut over several clicks.
 - **English, Vietnamese and Japanese** interface and confirmations. Other system languages fall back to English.
 - **Above everything.** The bar and the ghost pointer stay on top, including over full-screen apps.
