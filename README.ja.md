@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9-v0.1.0-C1121F" alt="リリース v0.1.0"></a>
   <a href="https://github.com/transybao1393/OnTheFly/releases"><img src="https://img.shields.io/badge/%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-4.9%20MB-success" alt="ダウンロードサイズ: 4.9 MB"></a>
-  <a href="#ライセンス"><img src="https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-MIT%20%7C%20Apache--2.0-blue" alt="ライセンス: MIT または Apache-2.0"></a>
+  <a href="#ライセンス"><img src="https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-MIT-blue" alt="ライセンス: MIT"></a>
   <img src="https://img.shields.io/badge/macOS-12.3%2B%20%C2%B7%20Apple%20%E3%82%B7%E3%83%AA%E3%82%B3%E3%83%B3-black?logo=apple" alt="macOS 12.3 以降、Apple シリコン">
   <img src="https://img.shields.io/badge/%E5%85%AC%E8%A8%BC-Apple-success" alt="Apple の公証済み">
   <img src="https://img.shields.io/badge/%E8%A1%A8%E7%A4%BA%E8%A8%80%E8%AA%9E-EN%20%C2%B7%20VI%20%C2%B7%20JA-informational" alt="表示言語: 英語、ベトナム語、日本語">
@@ -162,4 +162,4 @@ Linux は macOS と Windows の後に対応する予定です。
 
 ## ライセンス
 
-MIT または Apache-2.0 のどちらかを選べます。
+MIT です。[LICENSE](LICENSE) をご覧ください。
