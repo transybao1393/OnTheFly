@@ -107,6 +107,12 @@ fn make_backend() -> Result<Arc<dyn Backend>, String> {
     }
 }
 
+/// Beside the remembered shortcuts: what the model has noted about sites
+/// and applications the built-in table does not have.
+fn places_file(shortcuts_file: &std::path::Path) -> std::path::PathBuf {
+    shortcuts_file.with_file_name("places.json")
+}
+
 fn guard_config(settings: &Settings, shortcuts_file: &std::path::Path) -> GuardConfig {
     GuardConfig {
         confirm_mode: settings.confirm_mode,
@@ -115,6 +121,7 @@ fn guard_config(settings: &Settings, shortcuts_file: &std::path::Path) -> GuardC
         pointer_mode: settings.pointer_mode,
         custom_shortcuts: settings.custom_shortcuts.clone(),
         shortcuts_file: Some(shortcuts_file.to_path_buf()),
+        places_file: Some(places_file(shortcuts_file)),
     }
 }
 
@@ -978,7 +985,11 @@ async fn submit_prompt(app: AppHandle, shell: Shared<'_>, text: String) -> Resul
 
     let id = run_id.clone();
     tauri::async_runtime::spawn(async move {
-        provider.run(id.clone(), prompt, cancel).await;
+        // What is in front as the request arrives, with OnTheFly's notes on
+        // it, so a request about "this site" needs no first look.
+        let context = shell.desktop.whereabouts().await.unwrap_or_default();
+        trace!("run: started with notes on the place in front: {}", !context.is_empty());
+        provider.run_with_context(id.clone(), prompt, context, cancel).await;
         let mut run = shell.run.lock().unwrap();
         if run.as_ref().is_some_and(|(current, _)| *current == id) {
             *run = None;
@@ -987,6 +998,17 @@ async fn submit_prompt(app: AppHandle, shell: Shared<'_>, text: String) -> Resul
         }
     });
     Ok(run_id)
+}
+
+/// Sites and applications the model has noted the purpose of.
+#[tauri::command]
+fn learned_places(shell: Shared) -> Vec<onthefly_control::purpose::LearnedPlace> {
+    shell.desktop.learned_places()
+}
+
+#[tauri::command]
+fn forget_places(shell: Shared) {
+    shell.desktop.forget_places();
 }
 
 #[tauri::command]
@@ -1681,6 +1703,8 @@ pub fn run() {
             voice_choose_language,
             voice_skip_setup,
             get_mcp_info,
+            learned_places,
+            forget_places,
             open_settings_window,
             hide_bar,
             quit_app,

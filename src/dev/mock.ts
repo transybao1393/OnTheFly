@@ -69,6 +69,10 @@ export function install(label: "bar" | "settings" | "overlay"): void {
     custom_shortcuts: first ? [] : [{ app: "Finder", keys: "cmd+shift+g", action: { en: "Go to folder", vi: "Đi tới thư mục", ja: "フォルダへ移動" }[startLang] }],
   };
   const perms: PermissionState = { screen_recording: !first, accessibility: !first, microphone: !first };
+  const learnedPlaces = [
+    { name: "small-shop.example", kind: "marketplace", is_site: true },
+    { name: "Sổ tay", kind: "notes", is_site: false },
+  ];
   const mcp: McpInfo = {
     url: "http://127.0.0.1:47821/mcp",
     claude_command: 'claude mcp add --transport http onthefly http://127.0.0.1:47821/mcp --header "Authorization: Bearer 0123456789abcdef0123456789abcdef0123456789abcdef"',
@@ -308,6 +312,10 @@ export function install(label: "bar" | "settings" | "overlay"): void {
       if (m) m.downloaded = false;
     },
     get_mcp_info: () => ({ ...mcp }),
+    learned_places: () => learnedPlaces.map((p) => ({ ...p })),
+    forget_places: () => {
+      learnedPlaces.length = 0;
+    },
     open_settings_window: (a) => {
       window.open(`/settings.html${location.search}#${a.section ? String(a.section) : "connection"}`, "onthefly-settings");
     },

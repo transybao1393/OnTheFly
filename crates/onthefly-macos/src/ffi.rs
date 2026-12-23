@@ -94,6 +94,8 @@ unsafe extern "C" {
     pub fn CFRetain(cf: CFTypeRef) -> CFTypeRef;
     pub fn CFGetTypeID(cf: CFTypeRef) -> usize;
     pub fn CFStringGetTypeID() -> usize;
+    pub fn CFURLGetTypeID() -> usize;
+    pub fn CFURLGetString(url: CFTypeRef) -> CFTypeRef;
     pub fn CFArrayGetTypeID() -> usize;
     pub fn CFNumberGetTypeID() -> usize;
     pub fn CFBooleanGetTypeID() -> usize;

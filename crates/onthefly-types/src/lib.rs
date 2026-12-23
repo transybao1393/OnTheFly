@@ -180,6 +180,34 @@ pub struct Observation {
     pub app: String,
     pub window_title: String,
     pub cursor: Point,
+    /// Address of the web page in front, when the backend can read it. Only
+    /// the safety layer uses it, to work out which site this is; it is
+    /// cleared before the observation goes any further.
+    #[serde(skip)]
+    pub address: String,
+    /// What the application or site in front is for: OnTheFly's own notes,
+    /// written by the safety layer. Unlike everything else in an
+    /// observation, this is not on-screen content.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub purpose: String,
+}
+
+/// What the model says about the application or site in front. A form, not
+/// free text: every value is checked against OnTheFly's own lists.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct PlaceNote {
+    /// The site ("example.com") or application the note is about. It is
+    /// only accepted when that is what OnTheFly itself last saw in front.
+    pub name: String,
+    /// What it is mainly for: one of the kinds OnTheFly lists.
+    #[serde(default)]
+    pub kind: Option<String>,
+    /// Other kinds it also is.
+    #[serde(default)]
+    pub also: Vec<String>,
+    /// Actions that should ask the user first here.
+    #[serde(default)]
+    pub risky: Vec<String>,
 }
 
 // ----------------------------------------------------------------- actions
@@ -441,6 +469,13 @@ pub trait Desktop: Send + Sync {
     /// model; false when there is nothing to end, and the model carries on.
     fn conclude(&self, _sentence: String) -> bool {
         false
+    }
+    /// Record what the model says the application or site in front is for.
+    /// Returns a sentence for the model on what was kept. It only ever adds
+    /// to OnTheFly's notes for planning; it never changes what needs the
+    /// user's approval.
+    fn note_place(&self, _note: PlaceNote) -> Result<String, DesktopError> {
+        Err(DesktopError::InvalidInput("notes about places are not kept here".into()))
     }
 }
 

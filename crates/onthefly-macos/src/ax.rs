@@ -58,6 +58,8 @@ pub struct Snapshot {
     /// page with no children has not exposed its content.
     pub web_areas: usize,
     pub web_children: usize,
+    /// Address of the first web page met on the walk ("" if none).
+    pub address: String,
 }
 
 pub fn is_trusted() -> bool {
@@ -426,6 +428,23 @@ struct Walker<'a> {
     unanswered: usize,
     web_areas: usize,
     web_children: usize,
+    address: String,
+}
+
+/// Longest address kept. Only the site and the path are ever used.
+const MAX_ADDRESS_UNITS: usize = 2000;
+
+/// The address a web page reports, as text.
+fn address_of(page: &Cf) -> Option<String> {
+    let value = attr(page, "AXURL")?;
+    unsafe {
+        if CFGetTypeID(value.as_ptr()) == CFURLGetTypeID() {
+            // Owned by the URL: borrowed here, copied by `string_from`.
+            string_from(CFURLGetString(value.as_ptr()), MAX_ADDRESS_UNITS)
+        } else {
+            string_from(value.as_ptr(), MAX_ADDRESS_UNITS)
+        }
+    }
 }
 
 impl Walker<'_> {
@@ -491,6 +510,11 @@ impl Walker<'_> {
             let children = at(A_CHILDREN);
             if role == "AXWebArea" {
                 self.web_areas += 1;
+                // The walk is depth-first from the window, so the first page
+                // met is the document itself, ahead of any frame inside it.
+                if self.address.is_empty() {
+                    self.address = address_of(&el).unwrap_or_default();
+                }
                 if is_array(children) {
                     self.web_children += unsafe { CFArrayGetCount(children) }.max(0) as usize;
                 }
@@ -681,6 +705,7 @@ pub fn snapshot(
         unanswered: 0,
         web_areas: 0,
         web_children: 0,
+        address: String::new(),
     };
 
     match (scope, target) {
@@ -726,6 +751,7 @@ pub fn snapshot(
     snap.unanswered = walker.unanswered;
     snap.web_areas = walker.web_areas;
     snap.web_children = walker.web_children;
+    snap.address = walker.address;
     snap.elements = walker.out;
     trim_to_budget(&mut snap.elements, max_elements, |e| e.role);
     snap

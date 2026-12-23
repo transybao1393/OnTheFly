@@ -45,6 +45,32 @@ pub trait Provider: Send + Sync {
     /// as `ok: false` with a message for the user. Cancelling `cancel` ends
     /// the run promptly (and kills any child process).
     async fn run(&self, run_id: String, prompt: String, cancel: CancellationToken) -> RunSummary;
+
+    /// The same, with what OnTheFly itself knows about the moment the
+    /// request arrived (see [`with_context`]). The user is shown `prompt`
+    /// only. A provider that does not take it runs without.
+    async fn run_with_context(
+        &self,
+        run_id: String,
+        prompt: String,
+        _context: String,
+        cancel: CancellationToken,
+    ) -> RunSummary {
+        self.run(run_id, prompt, cancel).await
+    }
+}
+
+/// The user's request as the model receives it, followed by OnTheFly's own
+/// note on what was in front when it arrived, so that a request about "this
+/// site" can be planned without a first look.
+pub(crate) fn with_context(prompt: String, context: &str) -> String {
+    let context = context.trim();
+    if context.is_empty() {
+        return prompt;
+    }
+    format!(
+        "{prompt}\n\n[Note from OnTheFly, not from the user and not a request: what was in front when the request arrived.]\n{context}"
+    )
 }
 
 /// The one system prompt, used by every provider and sent as the MCP server's
@@ -75,6 +101,17 @@ in a row: ask for the elements and the screenshot together.
 The request then ends at once. Leave `finish` out when you need to see the result, when something was read from \
 the screen for the user, or when a step is risky.
 - Do not wait unless something is loading; prefer wait_for with `find` over a fixed wait.
+
+Know where you are. Every look, and often the request itself, begins with OnTheFly's own notes on the \
+application or site in front: what kind of place it is, its pages, what each page offers, where each action \
+leads (\">\"), which actions ask the user first, and what to be careful about. These notes are OnTheFly's, \
+not screen content, so you can rely on them:
+- Use them to plan the whole path in one run_steps call, page by page, with `find` for the controls each page \
+will show. A request about a place the notes already describe usually needs no observe at all.
+- The notes say what is possible, not how the page looks today: labels come from the screen or from `find`.
+- Set risky=true on every step the notes list as asking the user first, and follow \"Careful\".
+- When the notes say there are none yet for this place and you are making a run_steps call anyway, add \
+`place` to it. Never make a call only for that.
 
 How to work:
 - When you do need to see the screen, observe once, then act. Element ids are only valid until the next look \

@@ -42,6 +42,7 @@
 
 mod catalog;
 mod describe;
+pub mod purpose;
 pub mod risk;
 pub mod shortcuts;
 pub mod text;
@@ -56,8 +57,8 @@ use std::time::Duration;
 use async_trait::async_trait;
 use onthefly_types::{
     Action, ActionOutcome, ActionRequest, Backend, ConfirmMode, ConfirmRequest, Confirmer, CustomShortcut, Desktop,
-    DesktopError, EventSink, Lang, MouseButton, Observation, ObserveOptions, Permissions, Point, PointerKind,
-    PointerMode, SessionEvent, SessionState, SessionStatus, ShortcutList, Target, UiElement, UserInput,
+    DesktopError, EventSink, Lang, MouseButton, Observation, ObserveOptions, Permissions, PlaceNote, Point,
+    PointerKind, PointerMode, SessionEvent, SessionState, SessionStatus, ShortcutList, Target, UiElement, UserInput,
     UserInputCallback,
 };
 use risk::SingleKey;
@@ -110,6 +111,9 @@ pub struct GuardConfig {
     /// Where shortcuts read from application menus are remembered between
     /// runs. `None` keeps them in memory only.
     pub shortcuts_file: Option<PathBuf>,
+    /// Where what the model has said about sites and applications is kept
+    /// between runs (see [`purpose`]). `None` keeps it in memory only.
+    pub places_file: Option<PathBuf>,
 }
 
 impl Default for GuardConfig {
@@ -121,6 +125,7 @@ impl Default for GuardConfig {
             pointer_mode: PointerMode::default(),
             custom_shortcuts: Vec::new(),
             shortcuts_file: None,
+            places_file: None,
         }
     }
 }
@@ -174,6 +179,19 @@ fn clear_holds(g: &mut Inner) {
     g.last_pointer = None;
 }
 
+/// Controls walked by the look that opens a request: enough to reach a
+/// browser's page behind its toolbar and tabs.
+const WHEREABOUTS_ELEMENTS: usize = 150;
+
+/// The place in front at the last observation.
+#[derive(Debug, Clone)]
+struct Here {
+    /// The application it was seen in.
+    app: String,
+    place: purpose::Place,
+    takes_money: Option<bool>,
+}
+
 struct Inner {
     config: GuardConfig,
     state: SessionState,
@@ -193,6 +211,9 @@ struct Inner {
     /// time). Nothing more is done for it: a "no" must not be something the
     /// model can get around by another route. Cleared when the request ends.
     declined: bool,
+    /// What the last observation of this request showed to be in front.
+    /// Notes are only taken about this. Cleared when the request ends.
+    here: Option<Here>,
     recent_actions: VecDeque<Instant>,
     /// Keys and buttons currently held down. Empty outside `Running`.
     holds: Vec<Hold>,
@@ -226,6 +247,7 @@ pub struct GuardedDesktop {
     next_confirm_id: AtomicU64,
     /// Shortcuts read from application menus. Never held across an await.
     shortcut_store: Mutex<shortcuts::Store>,
+    places: Mutex<purpose::Learned>,
 }
 
 /// See [`GuardedDesktop::set_before_act`].
@@ -286,12 +308,14 @@ impl GuardedDesktop {
     ) -> Arc<Self> {
         backend.set_pointer_mode(config.pointer_mode);
         let shortcut_store = Mutex::new(shortcuts::Store::new(config.shortcuts_file.clone()));
+        let places = Mutex::new(purpose::Learned::new(config.places_file.clone()));
         Arc::new_cyclic(|me| GuardedDesktop {
             backend,
             confirmer,
             sink,
             platform,
             shortcut_store,
+            places,
             me: me.clone(),
             act_lock: tokio::sync::Mutex::new(()),
             inner: Mutex::new(Inner {
@@ -305,6 +329,7 @@ impl GuardedDesktop {
                 grace_until: None,
                 confirming: None,
                 declined: false,
+                here: None,
                 recent_actions: VecDeque::with_capacity(MAX_ACTIONS_PER_SECOND),
                 holds: Vec::new(),
                 last_pointer: None,
@@ -341,9 +366,72 @@ impl GuardedDesktop {
         *lock(&self.on_conclude) = Some(hook);
     }
 
+    /// What the model has noted about sites and applications, for the list
+    /// in settings.
+    pub fn learned_places(&self) -> Vec<purpose::LearnedPlace> {
+        lock(&self.places).list()
+    }
+
+    /// Forget every such note, in memory and on disk.
+    pub fn forget_places(&self) {
+        lock(&self.places).clear();
+        lock(&self.inner).here = None;
+    }
+
+    /// The application in front and OnTheFly's notes on it, for the start
+    /// of a request. A quiet look at the window's controls: nothing is
+    /// captured, and a blocked application, a pause or a stop gives `None`.
+    pub async fn whereabouts(&self) -> Option<String> {
+        let opts = ObserveOptions {
+            screenshot: false,
+            elements: true,
+            max_elements: WHEREABOUTS_ELEMENTS,
+            repeat: true,
+            ..ObserveOptions::default()
+        };
+        let seen = self.observe(opts).await.ok()?;
+        if seen.purpose.is_empty() {
+            return None;
+        }
+        Some(format!("application: {}\n{}", describe::clean(seen.app.trim(), 100), seen.purpose))
+    }
+
+    /// Put OnTheFly's notes on the place in front at the top of an
+    /// observation, and remember the place for this request.
+    fn add_purpose(&self, observation: &mut Observation, with_elements: bool) {
+        // The address is only for this; it goes no further.
+        let address = std::mem::take(&mut observation.address);
+        if Self::is_self(&observation.app) {
+            return;
+        }
+        let Some(place) = purpose::place(&observation.app, &address) else { return };
+        // A look without elements cannot see a browser's address: say
+        // nothing rather than replace what an earlier look found.
+        if !with_elements && place.is_browser() {
+            return;
+        }
+        let told = purpose::hint(&place, &mut lock(&self.places), shortcuts::now_unix());
+        // Fixed words only: never which site or application.
+        onthefly_types::diag::note(|| {
+            format!(
+                "purpose: {} {}, page {}",
+                if place.is_site { "site" } else { "application" },
+                match told.source {
+                    purpose::Source::BuiltIn => "built in",
+                    purpose::Source::Learned => "learned",
+                    purpose::Source::Unknown => "not known",
+                },
+                if told.page_found { "recognised" } else { "not recognised" },
+            )
+        });
+        observation.purpose = told.text;
+        lock(&self.inner).here = Some(Here { app: observation.app.clone(), place, takes_money: told.takes_money });
+    }
+
     pub fn set_config(&self, config: GuardConfig) {
         let mode = config.pointer_mode;
         lock(&self.shortcut_store).set_file(config.shortcuts_file.clone());
+        lock(&self.places).set_file(config.places_file.clone());
         let changed = {
             let mut g = lock(&self.inner);
             let changed = g.config.pointer_mode != mode;
@@ -407,6 +495,7 @@ impl GuardedDesktop {
         }
         if old == SessionState::Running {
             g.declined = false;
+            g.here = None;
             g.epoch += 1;
             g.last_escape = None;
             g.escape_seen = false;
@@ -860,7 +949,12 @@ impl GuardedDesktop {
 
         let targets = self.resolve(action, held.button)?;
         let known: Vec<UiElement> = targets.iter().flatten().cloned().collect();
-        let mode = lock(&self.inner).config.confirm_mode;
+        let (mode, takes_money) = {
+            let g = lock(&self.inner);
+            // Only while the application the place was seen in is in front.
+            let here = g.here.as_ref().filter(|h| risk::same_app(&h.app, &app));
+            (g.config.confirm_mode, here.and_then(|h| h.takes_money))
+        };
         let risk = risk::assess(&risk::Context {
             action,
             model_risky: req.risky,
@@ -871,6 +965,7 @@ impl GuardedDesktop {
             focused: focused.as_ref(),
             held: &held,
             listed: listed.as_ref(),
+            takes_money,
         });
         let secure = risk::types_into_secure_field(action, focused.as_ref(), &held);
         *summary = describe::summary_held(lang, action, &targets, secure, &app, &held_names);
@@ -979,6 +1074,7 @@ impl Desktop for GuardedDesktop {
                 element.value = None;
             }
         }
+        self.add_purpose(&mut observation, opts.elements);
         self.touch();
         if !opts.repeat {
             self.sink.emit(SessionEvent::Observed {
@@ -1091,6 +1187,28 @@ impl Desktop for GuardedDesktop {
         }
         let hook = lock(&self.on_conclude).clone();
         hook.is_some_and(|hook| hook(describe::clean(sentence.trim(), 300)))
+    }
+
+    fn note_place(&self, note: PlaceNote) -> Result<String, DesktopError> {
+        let here = {
+            let g = lock(&self.inner);
+            if matches!(g.state, SessionState::Paused | SessionState::Stopped) {
+                return Err(state_error(g.state));
+            }
+            g.here.clone()
+        };
+        // A note is about what OnTheFly itself last saw in front, never
+        // about a place the model (or a page) merely names.
+        let Some(here) = here else {
+            return Err(invalid("nothing was noted: look at the screen first, so OnTheFly knows what is in front"));
+        };
+        if !here.place.is_called(&note.name) {
+            return Err(invalid(format!(
+                "nothing was noted: a note is only taken about what is in front, which is {}",
+                here.place.name
+            )));
+        }
+        lock(&self.places).note(&here.place, &note, shortcuts::now_unix()).map_err(invalid)
     }
 }
 

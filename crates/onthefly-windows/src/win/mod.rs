@@ -419,6 +419,8 @@ impl Worker {
             app,
             window_title,
             cursor,
+            address: String::new(),
+            purpose: String::new(),
         })
     }
 

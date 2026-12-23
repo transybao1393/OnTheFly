@@ -42,6 +42,9 @@ impl Platform {
 pub enum Rule {
     /// Typing into a password field.
     PasswordField,
+    /// Typing payment details into a site or application that paying is no
+    /// part of.
+    OutOfPlace,
     /// A click or drag lands on a control with a destructive label.
     RiskyLabel,
     /// Enter or Space is pressed while such a control has keyboard focus.
@@ -89,6 +92,10 @@ pub struct Context<'a> {
     /// The marked built-in shortcut this key press amounts to in what is in
     /// front, if any: `catalog::consequence` for [`chords`] of the action.
     pub listed: Option<&'a catalog::Consequence>,
+    /// Whether paying is part of what the place in front is for
+    /// (`purpose::Told::takes_money`). `None` when that is not known, and
+    /// then the out-of-place rule says nothing.
+    pub takes_money: Option<bool>,
 }
 
 /// Keys and buttons held down across actions. A held modifier turns the next
@@ -546,14 +553,18 @@ pub fn needs_focus(action: &Action) -> bool {
 /// True if the action types into a password field, so its text must never be
 /// shown or logged.
 pub fn types_into_secure_field(action: &Action, focused: Option<&UiElement>, held: &Held) -> bool {
-    let typing = match action {
+    types_text(action, held) && focused.is_some_and(is_secure_field)
+}
+
+/// Whether the action puts characters into whatever has keyboard focus.
+fn types_text(action: &Action, held: &Held) -> bool {
+    match action {
         Action::TypeText { .. } => true,
         Action::Key { .. } | Action::KeyDown { .. } => {
             presses(action, held).iter().any(|(mods, key)| mods & !SHIFT_ONLY == 0 && matches!(key, Key::Char(_)))
         }
         _ => false,
-    };
-    typing && focused.is_some_and(is_secure_field)
+    }
 }
 
 fn risk(rule: Rule, reason: Reason) -> Option<Risk> {
@@ -568,6 +579,14 @@ pub fn assess(cx: &Context<'_>) -> Option<Risk> {
     // 1. Typing into a password field.
     if types_into_secure_field(cx.action, cx.focused, cx.held) {
         return risk(Rule::PasswordField, Reason::PasswordField);
+    }
+
+    // 1b. Typing card details somewhere that paying is no part of. The
+    //     place's kind is only ever used like this, to add a question.
+    if types_text(cx.action, cx.held)
+        && cx.focused.is_some_and(|f| crate::purpose::pays_out_of_place(&f.label, cx.takes_money))
+    {
+        return risk(Rule::OutOfPlace, Reason::OutOfPlace);
     }
 
     // 2. A press, click, drag or drop on a control with a destructive label.
@@ -723,6 +742,7 @@ mod tests {
         targets: Vec<UiElement>,
         focused: Option<UiElement>,
         held: Held,
+        takes_money: Option<bool>,
     }
 
     impl Case<'_> {
@@ -736,6 +756,7 @@ mod tests {
                 targets: vec![],
                 focused: None,
                 held: Held::default(),
+                takes_money: None,
             }
         }
         fn rule(&self) -> Option<Rule> {
@@ -751,6 +772,7 @@ mod tests {
                 focused: self.focused.as_ref(),
                 held: &self.held,
                 listed: listed.as_ref(),
+                takes_money: self.takes_money,
             })
             .map(|r| {
                 // Whatever fired can be explained in both languages.

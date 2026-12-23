@@ -596,8 +596,19 @@ impl AnthropicProvider {
 #[async_trait]
 impl Provider for AnthropicProvider {
     async fn run(&self, run_id: String, prompt: String, cancel: CancellationToken) -> RunSummary {
+        self.run_with_context(run_id, prompt, String::new(), cancel).await
+    }
+
+    async fn run_with_context(
+        &self,
+        run_id: String,
+        prompt: String,
+        context: String,
+        cancel: CancellationToken,
+    ) -> RunSummary {
+        // The user is shown their own words; the model also gets the note.
         emit_started(&self.sink, &run_id, &prompt);
-        let summary = self.run_inner(&run_id, prompt, &cancel).await;
+        let summary = self.run_inner(&run_id, super::with_context(prompt, &context), &cancel).await;
         finish(&self.sink, &run_id, summary)
     }
 }

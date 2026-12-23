@@ -1,0 +1,94 @@
+# Which kind each well-known site and application is.
+#
+#   kind: name, name, ...
+#
+# Under [sites] a name is a host, optionally with the start of a path
+# ("google.com/maps"). A leading "www." or "m." is ignored. A host covers
+# its sub-domains only when written "*.host". The longest match wins, so
+# "mail.google.com" beats "google.com". Under [apps] a name is
+# the application's display name or its executable name.
+#
+# Only list what is certain. A site that is several things at once gets the
+# kind of what people mostly do there.
+
+[sites]
+search engine: google.com, google.com.vn, google.co.jp, bing.com, duckduckgo.com, search.brave.com, yahoo.com, search.yahoo.co.jp, yahoo.co.jp, baidu.com, yandex.com, ecosia.org, startpage.com, coccoc.com, kagi.com, perplexity.ai
+video platform: youtube.com, vimeo.com, dailymotion.com, twitch.tv, *.nicovideo.jp, *.bilibili.com, tiktok.com, rumble.com, ted.com
+film streaming: netflix.com, primevideo.com, disneyplus.com, hulu.com, max.com, tv.apple.com, fptplay.vn, vieon.vn, tv360.vn, galaxyplay.vn, abema.tv, unext.jp, tver.jp, crunchyroll.com, iq.com, wetv.vip, paramountplus.com, peacocktv.com
+music streaming: open.spotify.com, spotify.com, music.youtube.com, music.apple.com, soundcloud.com, zingmp3.vn, nhaccuatui.com, deezer.com, tidal.com, music.amazon.com, music.line.me, awa.fm, *.bandcamp.com, pandora.com
+marketplace: amazon.com, amazon.co.jp, amazon.co.uk, amazon.de, amazon.sg, shopee.vn, shopee.com, shopee.sg, lazada.vn, lazada.com, tiki.vn, sendo.vn, thegioididong.com, dienmayxanh.com, fptshop.com.vn, cellphones.com.vn, bachhoaxanh.com, ebay.com, *.aliexpress.com, alibaba.com, *.taobao.com, *.tmall.com, *.jd.com, 1688.com, temu.com, shein.com, etsy.com, walmart.com, target.com, bestbuy.com, costco.com, ikea.com, *.rakuten.co.jp, shopping.yahoo.co.jp, zozo.jp, yodobashi.com, biccamera.com, uniqlo.com, nike.com, adidas.com, apple.com/shop, store.google.com, newegg.com, flipkart.com, tokopedia.com, coupang.com, zalora.vn, hasaki.vn, guardian.com.vn, pharmacity.vn, nhathuoclongchau.com.vn, fahasa.com, concung.com
+classifieds: chotot.com, nhatot.com, batdongsan.com.vn, muaban.net, *.craigslist.org, mercari.com, jp.mercari.com, *.carousell.com, facebook.com/marketplace, olx.com, gumtree.com, zillow.com, realtor.com, suumo.jp, homes.co.jp, bonbanh.com, oto.com.vn, auctions.yahoo.co.jp, paypayfleamarket.yahoo.co.jp
+food delivery: food.grab.com, shopeefood.vn, foody.vn, befood.vn, ubereats.com, doordash.com, grubhub.com, deliveroo.com, *.foodpanda.com, demae-can.com, wolt.com, instacart.com, swiggy.com, zomato.com
+travel booking: booking.com, agoda.com, traveloka.com, expedia.com, airbnb.com, *.trip.com, hotels.com, skyscanner.net, skyscanner.com.vn, kayak.com, google.com/travel, google.com/flights, vietnamairlines.com, vietjetair.com, bambooairways.com, vexere.com, dsvn.vn, 12go.asia, klook.com, tripadvisor.com, tripadvisor.com.vn, jalan.net, travel.rakuten.co.jp, jal.co.jp, ana.co.jp, eki-net.com, smartex.jp, mytour.vn, ivivu.com, luxstay.com
+ticket booking: ticketbox.vn, cgv.vn, galaxycine.vn, lottecinemavn.com, bhdstar.vn, ticketmaster.com, eventbrite.com, eplus.jp, pia.jp, l-tike.com, fandango.com, stubhub.com, tohotheater.jp
+maps: google.com/maps, maps.google.com, maps.apple.com, bing.com/maps, openstreetmap.org, waze.com, here.com, map.yahoo.co.jp, navitime.co.jp, map.coccoc.com, vietmap.vn
+email: mail.google.com, outlook.live.com, outlook.office.com, outlook.office365.com, mail.yahoo.com, mail.yahoo.co.jp, mail.proton.me, icloud.com/mail, mail.zoho.com, fastmail.com, mail.yandex.com, tutanota.com
+chat: web.whatsapp.com, web.telegram.org, messenger.com, chat.zalo.me, discord.com, app.slack.com, teams.microsoft.com, teams.live.com, web.skype.com, line.me, web.wechat.com, chat.google.com, messages.google.com, signal.org, app.element.io, web.kakao.com
+social feed: facebook.com, instagram.com, x.com, twitter.com, threads.net, threads.com, linkedin.com, *.pinterest.com, *.tumblr.com, mastodon.social, bsky.app, weibo.com, vk.com, snapchat.com, zalo.me, mixi.jp, note.com, *.medium.com, *.substack.com
+forum: *.reddit.com, news.ycombinator.com, voz.vn, tinhte.vn, webtretho.com, otofun.net, *.5ch.net, *.2ch.sc, *.discourse.org, lobste.rs, resetera.com, girlschannel.net
+questions and answers: *.stackoverflow.com, *.stackexchange.com, superuser.com, serverfault.com, askubuntu.com, *.quora.com, chiebukuro.yahoo.co.jp, teratail.com, oshiete.goo.ne.jp, zhihu.com
+news: *.vnexpress.net, tuoitre.vn, thanhnien.vn, dantri.com.vn, vietnamnet.vn, zingnews.vn, znews.vn, kenh14.vn, cafef.vn, cafebiz.vn, vtv.vn, vov.vn, nld.com.vn, laodong.vn, tienphong.vn, baomoi.com, 24h.com.vn, soha.vn, genk.vn, vietstock.vn, nytimes.com, bbc.com, bbc.co.uk, *.cnn.com, theguardian.com, reuters.com, apnews.com, bloomberg.com, wsj.com, ft.com, washingtonpost.com, economist.com, aljazeera.com, npr.org, theverge.com, techcrunch.com, wired.com, arstechnica.com, engadget.com, news.google.com, news.yahoo.co.jp, *.nhk.or.jp, asahi.com, yomiuri.co.jp, mainichi.jp, nikkei.com, sankei.com, itmedia.co.jp, gigazine.net, espn.com, forbes.com, cnbc.com, businessinsider.com, time.com, nature.com
+reference: *.wikipedia.org, *.wiktionary.org, britannica.com, *.fandom.com, imdb.com, goodreads.com, weblio.jp, kotobank.jp, jisho.org, dictionary.cambridge.org, merriam-webster.com, oxfordlearnersdictionaries.com, vdict.com, tratu.soha.vn, archive.org, scholar.google.com, arxiv.org, pubmed.ncbi.nlm.nih.gov, wolframalpha.com, thuvienphapluat.vn, rottentomatoes.com, myanimelist.net
+documentation: developer.mozilla.org, docs.python.org, docs.rs, doc.rust-lang.org, learn.microsoft.com, developer.apple.com, developer.android.com, developer.chrome.com, docs.github.com, kubernetes.io, react.dev, vuejs.org, angular.dev, nodejs.org, go.dev, pkg.go.dev, docs.aws.amazon.com, cloud.google.com/docs, tauri.app, docs.docker.com, w3schools.com, devdocs.io, *.readthedocs.io, npmjs.com, crates.io, pypi.org, platform.claude.com, platform.openai.com/docs, tailwindcss.com, docs.oracle.com, cppreference.com, man7.org, qiita.com, zenn.dev, viblo.asia, dev.to, freecodecamp.org, geeksforgeeks.org
+document editor: docs.google.com/document, word.cloud.microsoft, word.office.com, pages.icloud.com, writer.zoho.com, overleaf.com, dropbox.com/paper, hackmd.io
+spreadsheet: docs.google.com/spreadsheets, sheets.google.com, excel.cloud.microsoft, excel.office.com, numbers.icloud.com, airtable.com, sheet.zoho.com, smartsheet.com
+presentation: docs.google.com/presentation, slides.google.com, powerpoint.cloud.microsoft, powerpoint.office.com, keynote.icloud.com, prezi.com, pitch.com, gamma.app, slides.com
+notes: notion.so, notion.com, keep.google.com, evernote.com, onenote.com, icloud.com/notes, obsidian.md, roamresearch.com, coda.io, craft.do, simplenote.com, confluence.atlassian.com, *.atlassian.net/wiki
+cloud storage: drive.google.com, dropbox.com, onedrive.live.com, *.sharepoint.com, icloud.com/iclouddrive, box.com, mega.nz, pcloud.com, fshare.vn, wetransfer.com, mediafire.com
+photo library: photos.google.com, icloud.com/photos, flickr.com, unsplash.com, pexels.com, 500px.com, imgur.com, photos.amazon.com
+calendar: calendar.google.com, outlook.live.com/calendar, outlook.office.com/calendar, icloud.com/calendar, calendly.com, cal.com, calendar.yahoo.co.jp
+video meeting: meet.google.com, *.zoom.us, app.zoom.us, *.webex.com, whereby.com, gotomeeting.com, meet.jit.si, teams.microsoft.com/meet
+code hosting: github.com, gitlab.com, bitbucket.org, codeberg.org, gitee.com, sourcehut.org, huggingface.co, gist.github.com, dev.azure.com
+assistant chat: claude.ai, chatgpt.com, chat.openai.com, gemini.google.com, copilot.microsoft.com, chat.deepseek.com, grok.com, poe.com, chat.mistral.ai, meta.ai, kimi.com, chat.qwen.ai, you.com, notebooklm.google.com, aistudio.google.com
+translation: translate.google.com, translate.google.com.vn, deepl.com, bing.com/translator, papago.naver.com, translate.yandex.com, reverso.net
+weather: weather.com, accuweather.com, windy.com, tenki.jp, weathernews.jp, nchmf.gov.vn, weather.yahoo.co.jp, wunderground.com, metoffice.gov.uk, weather.gov
+banking: vietcombank.com.vn, vcbdigibank.vietcombank.com.vn, techcombank.com, techcombank.com.vn, bidv.com.vn, vietinbank.vn, agribank.com.vn, mbbank.com.vn, acb.com.vn, tpb.vn, vpbank.com.vn, sacombank.com.vn, hdbank.com.vn, vib.com.vn, shb.com.vn, ocb.com.vn, msb.com.vn, momo.vn, zalopay.vn, vnpay.vn, viettelmoney.vn, shopeepay.vn, paypal.com, wise.com, revolut.com, stripe.com, payoneer.com, chase.com, bankofamerica.com, wellsfargo.com, citi.com, hsbc.com, hsbc.com.vn, standardchartered.com, dbs.com, mufg.jp, smbc.co.jp, mizuhobank.co.jp, japanpost.jp, rakuten-bank.co.jp, paypay.ne.jp, sbi.co.jp, alipay.com, venmo.com, cash.app, timo.vn, cake.vn
+investing: binance.com, coinbase.com, kraken.com, okx.com, bybit.com, *.tradingview.com, robinhood.com, schwab.com, fidelity.com, vanguard.com, interactivebrokers.com, etoro.com, ssi.com.vn, vndirect.com.vn, tcbs.com.vn, vps.com.vn, hsc.com.vn, fireant.vn, rakuten-sec.co.jp, sbisec.co.jp, coinmarketcap.com, coingecko.com, finance.yahoo.com, *.investing.com
+online learning: coursera.org, udemy.com, edx.org, *.khanacademy.org, duolingo.com, skillshare.com, pluralsight.com, linkedin.com/learning, codecademy.com, leetcode.com, hackerrank.com, brilliant.org, classroom.google.com, *.instructure.com, moodle.org, udacity.com, datacamp.com, kaggle.com, hocmai.vn, vioedu.vn, olm.vn, edumall.vn, schoo.jp, studysapuri.jp, quizlet.com
+jobs: linkedin.com/jobs, *.indeed.com, glassdoor.com, topcv.vn, vietnamworks.com, itviec.com, careerbuilder.vn, careerviet.vn, timviec365.vn, topdev.vn, upwork.com, fiverr.com, freelancer.com, wantedly.com, rikunabi.com, mynavi.jp, doda.jp, bizreach.jp, monster.com, ziprecruiter.com, wellfound.com
+design tool: figma.com, canva.com, miro.com, excalidraw.com, tldraw.com, whimsical.com, lucid.app, app.diagrams.net, photopea.com, pixlr.com, sketch.com, framer.com, penpot.app, spline.design
+project tracker: *.atlassian.net, trello.com, linear.app, asana.com, monday.com, clickup.com, basecamp.com, app.shortcut.com, *.youtrack.cloud, redmine.org, *.backlog.com, todoist.com, ticktick.com, height.app
+admin console: console.aws.amazon.com, console.cloud.google.com, portal.azure.com, dash.cloudflare.com, vercel.com, app.netlify.com, cloud.digitalocean.com, dashboard.heroku.com, console.firebase.google.com, supabase.com/dashboard, dashboard.render.com, fly.io/dashboard, railway.app, console.anthropic.com, platform.openai.com, admin.google.com, admin.microsoft.com, admin.shopify.com, analytics.google.com, search.google.com/search-console, ads.google.com, business.facebook.com, app.hubspot.com, app.apollo.io, *.salesforce.com, *.lightning.force.com, *.sentry.io, app.datadoghq.com, grafana.com, hub.docker.com, colab.research.google.com, app.posthog.com, console.neon.tech, cloud.mongodb.com, wordpress.com/wp-admin, studio.youtube.com
+public service: dichvucong.gov.vn, vssid.vn, gdt.gov.vn, thuedientu.gdt.gov.vn, baohiemxahoi.gov.vn, chinhphu.vn, usa.gov, irs.gov, gov.uk, e-gov.go.jp, e-tax.nta.go.jp, myna.go.jp, service.gov.sg
+office suite hub: office.com, microsoft365.com, m365.cloud.microsoft, docs.google.com, workspace.google.com, icloud.com, zoho.com
+
+[apps]
+web browser: Google Chrome, Chrome, Safari, Firefox, Microsoft Edge, msedge, Arc, Brave Browser, Opera, Vivaldi, Chromium, Cốc Cốc, CocCoc, Tor Browser, DuckDuckGo, Orion, Zen, Dia, Comet, ChatGPT Atlas
+file manager: Finder, File Explorer, explorer, Files, Nautilus, Path Finder, ForkLift, Total Commander, Commander One
+code editor: Visual Studio Code, Code, Cursor, Windsurf, Zed, Xcode, IntelliJ IDEA, PyCharm, WebStorm, GoLand, RustRover, CLion, PhpStorm, Rider, DataSpell, Android Studio, Sublime Text, Visual Studio, devenv, Nova, Fleet, Eclipse, NetBeans, Atom, Kiro, Antigravity
+terminal: Terminal, iTerm2, iTerm, Warp, Alacritty, kitty, WezTerm, Ghostty, Hyper, Windows Terminal, WindowsTerminal, PowerShell, pwsh, Command Prompt, cmd, Tabby, Termius
+text editor: TextEdit, Notepad, Notepad++, BBEdit, CotEditor, TextMate, Typora, MarkEdit, iA Writer, Byword, gedit
+document editor: Microsoft Word, Word, WINWORD, Pages, LibreOffice Writer, WPS Writer, Scrivener, Ulysses, Hancom Office
+spreadsheet: Microsoft Excel, Excel, EXCEL, Numbers, LibreOffice Calc, WPS Spreadsheets
+presentation: Microsoft PowerPoint, PowerPoint, POWERPNT, Keynote, LibreOffice Impress, WPS Presentation
+pdf reader: Preview, Adobe Acrobat, Acrobat Reader, Adobe Acrobat Reader, Acrobat, PDF Expert, Skim, Foxit PDF Reader, Foxit Reader, SumatraPDF, PDFgear, Books, Kindle
+email: Mail, Microsoft Outlook, Outlook, OUTLOOK, Thunderbird, Spark, Airmail, Mimestream, Superhuman, Canary Mail, Proton Mail
+chat: Messages, Slack, Discord, Zalo, Telegram, WhatsApp, Microsoft Teams, Teams, ms-teams, Messenger, Signal, LINE, WeChat, Skype, Viber, KakaoTalk, Element, Lark, Feishu, DingTalk, Mattermost, Rocket.Chat, Beeper
+video meeting: zoom.us, Zoom, FaceTime, Webex, Google Meet, GoTo Meeting, BlueJeans
+calendar: Calendar, Fantastical, BusyCal, Notion Calendar, Cron
+notes: Notes, Notion, Obsidian, Evernote, Microsoft OneNote, OneNote, ONENOTE, Bear, Craft, Logseq, Apple Notes, Stickies, Sticky Notes, Reminders, Things, Todoist, TickTick, OmniFocus, Microsoft To Do, Anytype, Joplin, Simplenote, Heptabase, Day One
+music streaming: Music, Spotify, Apple Music, YouTube Music, TIDAL, Zing MP3, NhacCuaTui, Deezer, Amazon Music, Podcasts, foobar2000, Swinsian, Plexamp
+film streaming: TV, Apple TV, Netflix, Prime Video, Disney+, Plex, Infuse
+media player: VLC, VLC media player, vlc, QuickTime Player, IINA, mpv, Windows Media Player, Media Player, PotPlayer, KMPlayer, Elmedia Player, Movist
+photo library: Photos, Google Photos, Image Capture, Adobe Lightroom, Lightroom, Lightroom Classic, Adobe Bridge, Capture One, darktable, digiKam, XnView
+image editor: Adobe Photoshop, Photoshop, Pixelmator Pro, Pixelmator, Affinity Photo, Affinity Photo 2, GIMP, Paint, mspaint, Paint.NET, Krita, Acorn, Procreate, Clip Studio Paint, Aseprite, Snagit, CleanShot X, Shottr, Skitch
+design tool: Figma, Sketch, Adobe Illustrator, Illustrator, Adobe XD, Affinity Designer, Affinity Designer 2, Inkscape, Canva, Adobe InDesign, InDesign, Affinity Publisher, Miro, OmniGraffle, draw.io, Microsoft Visio, Visio, Framer, Lunacy, FigJam, Freeform
+video editor: Final Cut Pro, iMovie, Adobe Premiere Pro, Premiere Pro, DaVinci Resolve, CapCut, Adobe After Effects, After Effects, Camtasia, ScreenFlow, Filmora, OBS, OBS Studio, HandBrake, Shotcut, Kdenlive, Clipchamp, Descript, Motion, Compressor
+audio editor: GarageBand, Logic Pro, Audacity, Adobe Audition, Ableton Live, FL Studio, Pro Tools, Reaper, Cubase, Voice Memos, Studio One, Bitwig Studio
+3d modelling: Blender, Autodesk Fusion, Fusion 360, Fusion, AutoCAD, SketchUp, Cinema 4D, Maya, Autodesk Maya, 3ds Max, ZBrush, Rhino, Rhinoceros, SolidWorks, FreeCAD, OpenSCAD, Unity, Unity Hub, Unreal Editor, UnrealEditor, Godot, Houdini, Bambu Studio, OrcaSlicer, PrusaSlicer, UltiMaker Cura, Cura, KiCad, Shapr3D, Onshape, Substance 3D Painter, Reality Composer
+system settings: System Settings, System Preferences, Settings, SystemSettings, Control Panel, control, Activity Monitor, Task Manager, Taskmgr, Disk Utility, Registry Editor, regedit, Console, Migration Assistant, Device Manager, Network Utility, System Information, Directory Utility, Boot Camp Assistant, Windows Security, Time Machine, Software Update
+app store: App Store, Microsoft Store, WinStore.App, Setapp, Software Center, TestFlight
+password manager: 1Password, 1Password 7, Bitwarden, LastPass, Dashlane, KeePassXC, KeePass, Enpass, NordPass, Proton Pass, Keeper, RoboForm, Authy, Microsoft Authenticator, Passwords, Keychain Access
+calculator: Calculator, CalculatorApp, Soulver, PCalc, Numi, Grapher
+api client: Postman, Insomnia, Bruno, Paw, RapidAPI, HTTPie, Hoppscotch, Proxyman, Charles, Wireshark, Fiddler
+database client: TablePlus, DBeaver, DataGrip, Sequel Pro, Sequel Ace, pgAdmin, pgAdmin 4, MySQL Workbench, MongoDB Compass, Postico, Postico 2, Redis Insight, Azure Data Studio, SQL Server Management Studio, Ssms, Beekeeper Studio, DB Browser for SQLite, Navicat Premium
+developer tool: Docker, Docker Desktop, OrbStack, Simulator, Instruments, GitHub Desktop, Sourcetree, Fork, Tower, GitKraken, Xcode Cloud, Virtual Machine Manager, UTM, VMware Fusion, Parallels Desktop, VirtualBox, LM Studio, Ollama, Jupyter, JupyterLab, Anaconda-Navigator, Lens, Podman Desktop, Rancher Desktop, Transmit, FileZilla, Cyberduck, WinSCP, PuTTY, Homebrew, Script Editor, Automator, Shortcuts, Raycast, Alfred
+remote desktop: Microsoft Remote Desktop, Windows App, Remote Desktop Connection, mstsc, TeamViewer, AnyDesk, Chrome Remote Desktop, Screen Sharing, VNC Viewer, RustDesk, Parsec, Jump Desktop, UltraViewer
+game launcher: Steam, Epic Games Launcher, EpicGamesLauncher, Battle.net, GOG Galaxy, Riot Client, Xbox, EA, Ubisoft Connect, Garena, Minecraft Launcher, Roblox, League of Legends, VALORANT
+assistant chat: Claude, ChatGPT, Copilot, Microsoft Copilot, Gemini, Perplexity, DeepSeek, Grok
+maps: Maps, Google Earth, Google Earth Pro, Find My
+translation: Translate, DeepL, Google Translate, Dictionary
+weather: Weather
+investing: Stocks, TradingView, MetaTrader 4, MetaTrader 5, Binance, thinkorswim
+cloud storage: Google Drive, Dropbox, OneDrive, iCloud Drive, Box, MEGAsync, pCloud Drive, Synology Drive Client
+news: News, NetNewsWire, Reeder, Feedly

@@ -5,7 +5,8 @@ use std::sync::Mutex;
 use async_trait::async_trait;
 use onthefly_types::{
     ActionOutcome, ActionRequest, Desktop, DesktopError, DisplayInfo, EventSink, KnownShortcut,
-    Observation, ObserveOptions, Permissions, Point, Rect, Screenshot, SessionEvent, SessionState,
+    Observation, ObserveOptions, Permissions, PlaceNote, Point, Rect, Screenshot, SessionEvent,
+    SessionState,
     SessionStatus, ShortcutList, ShortcutSource, UiElement,
 };
 
@@ -76,6 +77,8 @@ pub fn sample_observation(with_screenshot: bool) -> Observation {
         app: "Notes".into(),
         window_title: "Shopping list".into(),
         cursor: Point { x: 10.0, y: 20.0 },
+        address: String::new(),
+        purpose: String::new(),
     }
 }
 
@@ -114,6 +117,8 @@ pub struct MockDesktop {
     /// When true, `conclude` ends the request (and records the sentence).
     pub accept_conclude: Mutex<bool>,
     pub concluded: Mutex<Vec<String>>,
+    /// Notes about places the model sent.
+    pub place_notes: Mutex<Vec<PlaceNote>>,
 }
 
 impl MockDesktop {
@@ -203,6 +208,15 @@ impl Desktop for MockDesktop {
             truncated,
             lang: Default::default(),
         })
+    }
+
+    fn note_place(&self, note: PlaceNote) -> Result<String, DesktopError> {
+        if note.kind.as_deref() == Some("nonsense") {
+            return Err(DesktopError::InvalidInput("\"nonsense\" is not one of the kinds.".into()));
+        }
+        let said = format!("Noted: {} is a {}.", note.name, note.kind.clone().unwrap_or_default());
+        self.place_notes.lock().unwrap().push(note);
+        Ok(said)
     }
 
     fn conclude(&self, sentence: String) -> bool {

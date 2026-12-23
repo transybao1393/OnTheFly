@@ -102,6 +102,14 @@ export interface VoiceModelInfo {
   note: string;
 }
 
+export interface LearnedPlace {
+  /** The site's host, or the application's name. */
+  name: string;
+  /** What kind of place it is, in OnTheFly's own (English) words. */
+  kind: string;
+  is_site: boolean;
+}
+
 export interface McpInfo {
   url: string;
   /** Ready-to-paste command that registers OnTheFly with Claude Code. */
@@ -187,6 +195,10 @@ export const api = {
   voiceCancelSetup: () => invoke<void>("voice_cancel_setup"),
 
   getMcpInfo: () => invoke<McpInfo>("get_mcp_info"),
+
+  /** Sites and apps OnTheFly has noted the purpose of on this computer. */
+  learnedPlaces: () => invoke<LearnedPlace[]>("learned_places"),
+  forgetPlaces: () => invoke<void>("forget_places"),
 
   openSettingsWindow: () => invoke<void>("open_settings_window"),
   hideBar: () => invoke<void>("hide_bar"),

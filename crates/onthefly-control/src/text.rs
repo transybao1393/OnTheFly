@@ -29,6 +29,8 @@ fn pick<'a>(lang: Lang, en: &'a str, vi: &'a str, ja: &'a str) -> &'a str {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Reason {
     PasswordField,
+    /// Payment details typed where paying is no part of the site.
+    OutOfPlace,
     Label(LabelKind),
     Chord(ChordKind),
     Url(UrlKind),
@@ -50,6 +52,11 @@ impl Reason {
                 "This types into a password field.",
                 "Thao tác này gõ vào ô mật khẩu.",
                 "パスワード欄に入力します。",
+            ),
+            Reason::OutOfPlace => fixed(
+                "This types payment details into a site that is not for paying.",
+                "Thao tác này gõ thông tin thanh toán vào một trang không dùng để thanh toán.",
+                "支払い用ではないサイトに支払い情報を入力します。",
             ),
             Reason::Label(kind) => match kind {
                 LabelKind::Delete => fixed(
@@ -623,7 +630,7 @@ mod tests {
     use super::*;
 
     fn all_reasons() -> Vec<Reason> {
-        let mut all = vec![Reason::PasswordField, Reason::SensitiveApp("Terminal".into()), Reason::ModelFlag, Reason::EveryAction];
+        let mut all = vec![Reason::PasswordField, Reason::OutOfPlace, Reason::SensitiveApp("Terminal".into()), Reason::ModelFlag, Reason::EveryAction];
         let send = catalog::Entry::new("cmd+shift+d", "Send the message being written", "Gửi thư đang soạn", true);
         let site = catalog::Entry::new("e", "Gmail: Archive the conversation", "Gmail: Lưu trữ cuộc trò chuyện", true);
         all.push(Reason::Shortcut(send, catalog::Scope::App, "Mail".into()));

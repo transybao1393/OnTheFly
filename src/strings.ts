@@ -258,6 +258,12 @@ const en = {
 
   // ---- settings: shortcuts
   "shortcuts.heading": "Shortcuts",
+  "places.heading": "Sites and apps it has learned",
+  "places.intro": "OnTheFly already knows what several hundred well-known sites and apps are for. When you use one it does not know, it notes what kind of place it is, so the next request there is faster. The notes stay on this computer and only help with planning. They never change what needs your approval.",
+  "places.name": "Site or app",
+  "places.kind": "Kind",
+  "places.empty": "Nothing learned yet.",
+  "places.clear": "Forget all",
   "shortcuts.intro": "OnTheFly learns keyboard shortcuts from each app's menus on its own. Add extra ones here, for things the menus do not show.",
   "shortcuts.add.heading": "Add a shortcut",
   "shortcuts.app.label": "App",
@@ -559,6 +565,12 @@ const vi: Record<StringId, string> = {
 
   // ---- settings: shortcuts
   "shortcuts.heading": "Phím tắt",
+  "places.heading": "Trang web và ứng dụng đã học",
+  "places.intro": "OnTheFly đã biết sẵn hàng trăm trang web và ứng dụng phổ biến dùng để làm gì. Khi gặp một nơi chưa biết, OnTheFly ghi lại đó là loại gì để lần sau làm nhanh hơn. Ghi chú chỉ lưu trên máy này và chỉ dùng để lên kế hoạch. Ghi chú không bao giờ thay đổi những việc cần bạn đồng ý.",
+  "places.name": "Trang web hoặc ứng dụng",
+  "places.kind": "Loại",
+  "places.empty": "Chưa học được gì.",
+  "places.clear": "Quên tất cả",
   "shortcuts.intro": "OnTheFly tự học phím tắt từ trình đơn của từng ứng dụng. Bạn có thể thêm vào đây những phím tắt mà trình đơn không hiển thị.",
   "shortcuts.add.heading": "Thêm phím tắt",
   "shortcuts.app.label": "Ứng dụng",
@@ -858,6 +870,12 @@ const ja: Record<StringId, string> = {
 
   // ---- settings: shortcuts
   "shortcuts.heading": "ショートカット",
+  "places.heading": "覚えたサイトとアプリ",
+  "places.intro": "OnTheFly は、よく使われる数百のサイトやアプリが何をする場所かをあらかじめ知っています。知らない場所では、その種類を記録して次回の依頼を速くします。記録はこのコンピュータにだけ保存され、計画のためにのみ使われます。承認が必要な操作が変わることはありません。",
+  "places.name": "サイトまたはアプリ",
+  "places.kind": "種類",
+  "places.empty": "まだ何も覚えていません。",
+  "places.clear": "すべて忘れる",
   "shortcuts.intro": "OnTheFly は各アプリのメニューからキーボードショートカットを自動で覚えます。メニューに表示されないものは、ここで追加できます。",
   "shortcuts.add.heading": "ショートカットを追加",
   "shortcuts.app.label": "アプリ",

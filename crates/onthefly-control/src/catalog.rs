@@ -2363,6 +2363,7 @@ mod tests {
             focused: None,
             held,
             listed: listed.as_ref(),
+            takes_money: None,
         })
     }
 

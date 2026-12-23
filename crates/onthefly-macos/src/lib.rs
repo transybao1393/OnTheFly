@@ -303,6 +303,8 @@ impl Inner {
             app,
             window_title: snap.window_title,
             cursor: mapping.to_obs(cx, cy),
+            address: snap.address,
+            purpose: String::new(),
         };
         let mut last = self.lock_last();
         last.display = Some(display);

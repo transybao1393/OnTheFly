@@ -11,6 +11,7 @@ import {
   type AppInfo,
   type ConfirmMode,
   type CustomShortcut,
+  type LearnedPlace,
   type McpInfo,
   type PermissionKind,
   type PermissionState,
@@ -801,6 +802,35 @@ function renderShortcuts(): void {
   $("shortcut-empty").hidden = list.length > 0;
 }
 
+/** The sites and apps OnTheFly has learned the purpose of, under the shortcuts. */
+async function renderPlaces(): Promise<void> {
+  let list: LearnedPlace[] = [];
+  try {
+    list = await api.learnedPlaces();
+  } catch {
+    // The list is a convenience: without it the section just shows as empty.
+  }
+  $("places-rows").replaceChildren(
+    ...list.map((place) => {
+      const tr = h("tr");
+      tr.append(h("td", {}, place.name), h("td", { class: "muted" }, place.kind));
+      return tr;
+    }),
+  );
+  $("places-table").hidden = list.length === 0;
+  $("places-empty").hidden = list.length > 0;
+  $("places-clear").hidden = list.length === 0;
+}
+
+function wirePlaces(): void {
+  $("places-clear").addEventListener("click", () => {
+    void api.forgetPlaces().then(renderPlaces);
+  });
+  // Notes are taken while the settings window is in the background.
+  window.addEventListener("focus", () => void renderPlaces());
+  void renderPlaces();
+}
+
 function wireShortcuts(): void {
   const app = $<HTMLInputElement>("shortcut-app");
   const action = $<HTMLInputElement>("shortcut-action");
@@ -1002,6 +1032,7 @@ async function main(): Promise<void> {
   wireVoice();
   wireSafety();
   wireShortcuts();
+  wirePlaces();
   wireUiLanguage();
   barHotkey = hotkeyField($("bar-hotkey"), (v) => change((s) => (s.bar_hotkey = v)));
 

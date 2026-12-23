@@ -32,6 +32,8 @@ fn display(index: u32) -> DisplayInfo {
 
 struct MockBackend {
     app: Mutex<String>,
+    /// The page address an observation reports.
+    address: Mutex<String>,
     elements: Mutex<Vec<UiElement>>,
     observes: Mutex<Vec<ObserveOptions>>,
     frontmost_calls: AtomicUsize,
@@ -61,6 +63,7 @@ impl MockBackend {
     fn new() -> Arc<Self> {
         Arc::new(MockBackend {
             app: Mutex::new("Safari".into()),
+            address: Mutex::new(String::new()),
             elements: Mutex::new(Vec::new()),
             observes: Mutex::new(Vec::new()),
             frontmost_calls: AtomicUsize::new(0),
@@ -149,6 +152,8 @@ impl Backend for MockBackend {
             app,
             window_title: "Window".into(),
             cursor: Point { x: 0.0, y: 0.0 },
+            address: lock(&self.address).clone(),
+            purpose: String::new(),
         })
     }
 
@@ -2475,4 +2480,108 @@ async fn a_declined_action_cannot_be_reached_by_another_route() {
     r.desk.finish();
     r.act(mv()).await.unwrap();
     assert_eq!(r.backend.performed(), vec![mv()]);
+}
+
+// ------------------------------------------------------- purpose of a place
+
+fn look() -> ObserveOptions {
+    ObserveOptions { screenshot: false, ..Default::default() }
+}
+
+fn note_for(name: &str, kind: &str) -> PlaceNote {
+    PlaceNote { name: name.into(), kind: Some(kind.into()), ..Default::default() }
+}
+
+#[tokio::test]
+async fn a_look_says_what_the_place_in_front_is_for_and_keeps_the_address_to_itself() {
+    let r = rig(Answer::Yes);
+    r.backend.set_app("Google Chrome");
+    *lock(&r.backend.address) = "https://shopee.vn/cart?session=SECRET-TOKEN".into();
+    let seen = r.desk.observe(look()).await.unwrap();
+    assert!(seen.purpose.contains("shopee.vn, a marketplace."), "{}", seen.purpose);
+    assert!(seen.purpose.contains("The address suggests the page: basket."));
+    // The address itself goes no further, in the field or in the notes.
+    assert_eq!(seen.address, "");
+    assert!(!seen.purpose.contains("SECRET-TOKEN"));
+    assert!(!serde_json::to_string(&seen).unwrap().contains("SECRET-TOKEN"));
+
+    // An application is recognised by name.
+    r.backend.set_app("Finder");
+    *lock(&r.backend.address) = String::new();
+    assert!(r.desk.observe(look()).await.unwrap().purpose.contains("Finder, a file manager."));
+}
+
+#[tokio::test]
+async fn a_note_is_only_taken_about_what_is_in_front() {
+    let r = rig(Answer::Yes);
+    // Before any look there is nothing to note about.
+    assert!(r.desk.note_place(note_for("small-shop.example", "marketplace")).is_err());
+
+    r.backend.set_app("Google Chrome");
+    *lock(&r.backend.address) = "https://small-shop.example/".into();
+    assert!(r.desk.observe(look()).await.unwrap().purpose.contains("No notes on it yet."));
+    // A page cannot have another site described: the name must match.
+    let err = r.desk.note_place(note_for("vietcombank.com.vn", "weather")).unwrap_err();
+    assert!(err.to_string().contains("which is small-shop.example"), "{err}");
+    assert!(r.desk.learned_places().is_empty());
+
+    r.desk.note_place(note_for("small-shop.example", "marketplace")).unwrap();
+    assert_eq!(r.desk.learned_places().len(), 1);
+    assert!(r.desk.observe(look()).await.unwrap().purpose.contains("small-shop.example, a marketplace (noted"));
+
+    // What was in front is forgotten when the request ends.
+    r.desk.finish();
+    assert!(r.desk.note_place(note_for("small-shop.example", "news")).is_err());
+    // The note itself is kept until the user clears it.
+    assert!(r.desk.observe(look()).await.unwrap().purpose.contains("a marketplace"));
+    r.desk.forget_places();
+    assert!(r.desk.learned_places().is_empty());
+    assert!(r.desk.observe(look()).await.unwrap().purpose.contains("No notes on it yet."));
+}
+
+#[tokio::test]
+async fn a_look_without_elements_does_not_replace_the_site_with_the_browser() {
+    let r = rig(Answer::Yes);
+    r.backend.set_app("Google Chrome");
+    *lock(&r.backend.address) = "https://small-shop.example/".into();
+    r.desk.observe(look()).await.unwrap();
+    // A screenshot-only look cannot read the address.
+    *lock(&r.backend.address) = String::new();
+    let seen = r.desk.observe(ObserveOptions { elements: false, ..Default::default() }).await.unwrap();
+    assert_eq!(seen.purpose, "");
+    r.desk.note_place(note_for("small-shop.example", "marketplace")).unwrap();
+}
+
+#[tokio::test]
+async fn card_details_on_a_site_that_is_not_for_paying_ask_first() {
+    let card = || vec![focused(el("card", "textfield", "Card number", 0.0))];
+    let typing = || Action::TypeText { text: "4111".into() };
+
+    // On an encyclopedia: asked, and a "no" means nothing is typed.
+    let r = rig(Answer::No);
+    r.backend.set_app("Google Chrome");
+    r.backend.set_elements(card());
+    *lock(&r.backend.address) = "https://vi.wikipedia.org/wiki/X".into();
+    r.desk.observe(look()).await.unwrap();
+    assert!(matches!(r.act(typing()).await, Err(DesktopError::Denied)));
+    assert_eq!(r.confirmer.asked(), 1);
+    assert!(r.backend.performed().is_empty());
+
+    // On a marketplace it is part of the purpose: the other rules decide.
+    let r = rig(Answer::No);
+    r.backend.set_app("Google Chrome");
+    r.backend.set_elements(card());
+    *lock(&r.backend.address) = "https://shopee.vn/checkout".into();
+    r.desk.observe(look()).await.unwrap();
+    r.act(typing()).await.unwrap();
+    assert_eq!(r.confirmer.asked(), 0);
+
+    // Where the place has no kind, nothing changes either.
+    let r = rig(Answer::No);
+    r.backend.set_app("Google Chrome");
+    r.backend.set_elements(card());
+    *lock(&r.backend.address) = "https://unknown.example/".into();
+    r.desk.observe(look()).await.unwrap();
+    r.act(typing()).await.unwrap();
+    assert_eq!(r.confirmer.asked(), 0);
 }
